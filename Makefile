@@ -1,165 +1,166 @@
-# Makefile for LinuC学習アプリ (Electron + React + TypeScript)
+# Makefile for LinuC Learning App (Electron + React + TypeScript)
 
-.PHONY: help install dev build test lint format clean seutp start dist package
+.PHONY: help install dev build test lint format clean setup start dist package
 
-# デフォルトターゲット
+# Default target
 .DEFAULT_GOAL := help
 
-# 変数定義
+# Variables
 NPM := npm
 NODE := node
 ELECTRON := npx electron
 
-# ヘルプメッセージ
-help: ## ヘルプメッセージを表示
-	@echo "LinuC学習アプリ - 開発用Makefile"
+# Help
+help: ## Show available commands
+	@echo "LinuC Learning App - Development Makefile"
 	@echo ""
-	@echo "使用可能なコマンド:"
+	@echo "Available commands:"
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
-		awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36mmake %-15s\033[0m %s\n", $$1, $$2}'
+		awk 'BEGIN {FS = ":.*?## "}; {printf "  make %-15s %s\n", $$1, $$2}'
 
-# 初期セットアップ
-setup: ## プロジェクトの初期セットアップを実行
-	@echo "📦 プロジェクトのセットアップを開始..."
+# Initial setup
+setup: ## Run initial project setup
+	@echo "[setup] Starting project setup..."
 	@if [ ! -f package.json ]; then \
-		echo "package.jsonが見つかりません。npm init を実行してください。"; \
+		echo "[ERROR] package.json not found. Run npm init first."; \
 		exit 1; \
 	fi
 	$(MAKE) install
-	@echo "✅ セットアップ完了！"
+	@echo "[setup] Done!"
 
-# 依存関係のインストール
-install: ## 依存関係をインストール
-	@echo "📥 依存関係をインストール中..."
+# Install dependencies
+install: ## Install dependencies
+	@echo "[install] Installing dependencies..."
 	$(NPM) install
-	@echo "✅ インストール完了！"
+	@echo "[install] Done!"
 
-# クリーンインストール
-install-clean: ## node_modulesを削除してクリーンインストール
-	@echo "🧹 node_modulesとpackage-lock.jsonを削除中..."
+# Clean install
+install-clean: ## Remove node_modules and reinstall
+	@echo "[install-clean] Removing node_modules and package-lock.json..."
 	rm -rf node_modules package-lock.json
 	$(MAKE) install
 
-# 開発サーバー起動
-dev: ## 開発モードでアプリを起動
-	@echo "🚀 開発サーバーを起動中..."
+# Dev server
+dev: ## Start dev server
+	@echo "[dev] Starting dev server..."
 	$(NPM) run dev
 
-# 開発モードでElectronを起動
-start: ## Electronアプリを開発モードで起動
-	@echo "⚡ Electronアプリを起動中..."
+# Start Electron app
+start: ## Start Electron app in dev mode
+	@echo "[start] Starting Electron app..."
 	$(NPM) start
 
-# ビルド
-build: ## プロダクション用にビルド
-	@echo "🔨 ビルドを開始..."
+# Build
+build: ## Build for production
+	@echo "[build] Building..."
 	$(NPM) run build
-	@echo "✅ ビルド完了！"
+	@echo "[build] Done!"
 
-# 配布用パッケージ作成
-dist: build ## 配布用パッケージを作成（Windows, Linux）
-	@echo "📦 配布用パッケージを作成中..."
+# Create distribution package
+dist: build ## Create distribution package (Windows, Linux)
+	@echo "[dist] Creating distribution package..."
 	$(NPM) run dist
-	@echo "✅ パッケージ作成完了！"
+	@echo "[dist] Done!"
 
-# Windows用パッケージ
-dist-win: build ## Windows用パッケージを作成
-	@echo "🪟 Windows用パッケージを作成中..."
+# Windows package
+dist-win: build ## Create Windows package
+	@echo "[dist-win] Creating Windows package..."
 	$(NPM) run dist:win
-	@echo "✅ Windows用パッケージ作成完了！"
+	@echo "[dist-win] Done!"
 
-# Linux用パッケージ
-dist-linux: build ## Linux用パッケージを作成
-	@echo "🐧 Linux用パッケージを作成中..."
+# Linux package
+dist-linux: build ## Create Linux package
+	@echo "[dist-linux] Creating Linux package..."
 	$(NPM) run dist:linux
-	@echo "✅ Linux用パッケージ作成完了！"
+	@echo "[dist-linux] Done!"
 
-# テスト実行
-test: ## テストを実行
-	@echo "🧪 テストを実行中..."
+# Run tests
+test: ## Run tests
+	@echo "[test] Running tests..."
 	$(NPM) test
 
-# テスト（ウォッチモード）
-test-watch: ## テストをウォッチモードで実行
-	@echo "👀 テストをウォッチモードで実行中..."
+# Watch mode tests
+test-watch: ## Run tests in watch mode
+	@echo "[test-watch] Running tests in watch mode..."
 	$(NPM) run test:watch
 
-# テストカバレッジ
-test-coverage: ## テストカバレッジを生成
-	@echo "📊 テストカバレッジを生成中..."
+# Test coverage
+test-coverage: ## Generate test coverage
+	@echo "[test-coverage] Generating test coverage..."
 	$(NPM) run test:coverage
 
-# リント実行
-lint: ## コードのリントを実行
-	@echo "🔍 リントを実行中..."
+# Lint
+lint: ## Run linter
+	@echo "[lint] Running linter..."
 	$(NPM) run lint
 
-# リント自動修正
-lint-fix: ## リントエラーを自動修正
-	@echo "🔧 リントエラーを自動修正中..."
+# Lint fix
+lint-fix: ## Auto-fix lint errors
+	@echo "[lint-fix] Fixing lint errors..."
 	$(NPM) run lint:fix
 
-# フォーマット
-format: ## コードをフォーマット
-	@echo "✨ コードをフォーマット中..."
+# Format
+format: ## Format code
+	@echo "[format] Formatting code..."
 	$(NPM) run format
 
-# フォーマットチェック
-format-check: ## フォーマットをチェック
-	@echo "🔍 フォーマットをチェック中..."
+# Format check
+format-check: ## Check code formatting
+	@echo "[format-check] Checking code formatting..."
 	$(NPM) run format:check
 
-# 型チェック
-typecheck: ## TypeScriptの型チェックを実行
-	@echo "📝 型チェックを実行中..."
+# Type check
+typecheck: ## Run TypeScript type check
+	@echo "[typecheck] Running type check..."
 	$(NPM) run typecheck
 
-# クリーンアップ
-clean: ## ビルド成果物を削除
-	@echo "🧹 クリーンアップ中..."
+# Clean build artifacts
+clean: ## Remove build artifacts
+	@echo "[clean] Cleaning..."
 	rm -rf dist
 	rm -rf out
 	rm -rf build
 	rm -rf .vite
-	@echo "✅ クリーンアップ完了！"
+	@echo "[clean] Done!"
 
-# 完全クリーンアップ
-clean-all: clean ## すべての生成ファイルを削除（node_modules含む）
-	@echo "🧹 完全クリーンアップ中..."
+# Full clean
+clean-all: clean ## Remove all generated files (including node_modules)
+	@echo "[clean-all] Full cleanup..."
 	rm -rf node_modules
 	rm -rf package-lock.json
-	@echo "✅ 完全クリーンアップ完了！"
+	@echo "[clean-all] Done!"
 
-# 開発環境チェック
-check-env: ## 開発環境をチェック
-	@echo "🔍 開発環境をチェック中..."
-	@echo "Node.js バージョン:"
-	@$(NODE) --version || echo "❌ Node.jsがインストールされていません"
+# Check dev environment
+check-env: ## Check development environment
+	@echo "[check-env] Checking development environment..."
 	@echo ""
-	@echo "npm バージョン:"
-	@$(NPM) --version || echo "❌ npmがインストールされていません"
+	@echo "Node.js version:"
+	@$(NODE) --version || echo "  [NG] Node.js is not installed"
+	@echo ""
+	@echo "npm version:"
+	@$(NPM) --version || echo "  [NG] npm is not installed"
 	@echo ""
 	@echo "package.json:"
 	@if [ -f package.json ]; then \
-		echo "✅ package.jsonが存在します"; \
+		echo "  [OK] package.json exists"; \
 	else \
-		echo "❌ package.jsonが見つかりません"; \
+		echo "  [NG] package.json not found"; \
 	fi
 
-# リソースディレクトリ作成
-init-dirs: ## 必要なディレクトリを作成
-	@echo "📁 ディレクトリを作成中..."
+# Create resource directories
+init-dirs: ## Create required directories
+	@echo "[init-dirs] Creating directories..."
 	@mkdir -p src/main
 	@mkdir -p src/preload
 	@mkdir -p src/renderer
 	@mkdir -p src/tools
 	@mkdir -p resources
-	@echo "✅ ディレクトリ作成完了！"
+	@echo "[init-dirs] Done!"
 
-# すべてのチェックを実行
-check-all: lint typecheck test ## リント、型チェック、テストをすべて実行
-	@echo "✅ すべてのチェックが完了しました！"
+# Run all checks
+check-all: lint typecheck test ## Run lint, typecheck, and tests
+	@echo "[check-all] All checks passed!"
 
-# リリース前チェック
-pre-release: clean-all install check-all build ## リリース前のフルチェックとビルド
-	@echo "🎉 リリース準備完了！"
+# Pre-release check
+pre-release: clean-all install check-all build ## Full check and build for release
+	@echo "[pre-release] Ready for release!"
