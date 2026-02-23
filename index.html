@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+
+    <!--
+      Content Security Policy (CSP)
+      - Electronアプリのセキュリティ設定
+      - script-src: 同一オリジンのスクリプトのみ許可（外部スクリプトをブロック）
+      - style-src: 同一オリジン + インラインスタイル（Tailwindのstyle属性対応）
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'"
+    />
+
+    <!--
+      viewport
+      - Electronウィンドウのスケーリングを固定
+      - ユーザーによるピンチズームを無効化
+    -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!--
+      favicon
+      - resources/ 以下にアイコンを配置する想定
+    -->
+    <link rel="icon" type="image/png" href="/resources/icon.png" />
+
+    <title>LinuC学習アプリ</title>
+  </head>
+  <body>
+    <!--
+      Reactのマウントポイント
+      - src/renderer/main.tsx でこの要素を取得し、Reactアプリをマウントする
+    -->
+    <div id="root"></div>
+
+    <!--
+      Viteのエントリースクリプト
+      - Viteがビルド時にバンドルしたJSを読み込む
+      - type="module" でESモジュールとして実行
+    -->
+    <script type="module" src="/src/renderer/main.tsx"></script>
+  </body>
+</html>
