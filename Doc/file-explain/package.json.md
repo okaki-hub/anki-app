@@ -3,11 +3,11 @@
 ## 1. package.json の構成
 
 {
-  "name": "linuc-learning-app",
-  "version": "0.1.0",
-  "description": "LinuC学習アプリ - ターミナルコマンド学習ツール",
-  "main": "dist/main/index.js",
-  "type": "module"
+"name": "linuc-learning-app",
+"version": "0.1.0",
+"description": "LinuC学習アプリ - ターミナルコマンド学習ツール",
+"main": "dist/main/index.js",
+"type": "module"
 }
 
 ### プロジェクトメタデータ
@@ -23,10 +23,10 @@ main: Electronメインプロセスのエントリーポイント
 ### コア依存関係
 
 {
-  "react": "^18.3.1",
-  "react-dom": "^18.3.1",
-  "react-router-dom": "^6.27.0",
-  "jsonwebtoken": "^9.0.2"
+"react": "^18.3.1",
+"react-dom": "^18.3.1",
+"react-router-dom": "^6.27.0",
+"jsonwebtoken": "^9.0.2"
 }
 React 18（最新安定版）
 React Router v6（画面遷移管理）
@@ -37,67 +37,68 @@ jsonwebtoken（JWT認証）
 ### Electron関連
 
 {
-  "electron": "^26.6.10",
-  "electron-builder": "^24.13.3"
+"electron": "^26.6.10",
+"electron-builder": "^24.13.3"
 }
 
 ### TypeScript & 型定義
 
 {
-  "typescript": "^5.6.3",
-  "@types/react": "^18.3.12",
-  "@types/react-dom": "^18.3.1",
-  "@types/node": "^20.17.6",
-  "@types/jsonwebtoken": "^9.0.7"
+"typescript": "^5.6.3",
+"@types/react": "^18.3.12",
+"@types/react-dom": "^18.3.1",
+"@types/node": "^20.17.6",
+"@types/jsonwebtoken": "^9.0.7"
 }
 
 ### ビルドツール（Vite）
 
 {
-  "vite": "^5.4.11",
-  "@vitejs/plugin-react": "^4.3.3",
-  "vite-plugin-electron": "^0.28.8",
-  "vite-plugin-electron-renderer": "^0.14.6"
+"vite": "^5.4.11",
+"@vitejs/plugin-react": "^4.3.3",
+"vite-plugin-electron": "^0.28.8",
+"vite-plugin-electron-renderer": "^0.14.6"
 }
 
 ### Tailwind CSS
 
 {
-  "tailwindcss": "^3.4.15",
-  "postcss": "^8.4.49",
-  "autoprefixer": "^10.4.20"
+"tailwindcss": "^3.4.15",
+"postcss": "^8.4.49",
+"autoprefixer": "^10.4.20"
 }
 
 ### リント & フォーマット
 
 {
-  "eslint": "^8.57.1",
-  "@typescript-eslint/eslint-plugin": "^6.21.0",
-  "@typescript-eslint/parser": "^6.21.0",
-  "eslint-plugin-react": "^7.37.2",
-  "eslint-plugin-react-hooks": "^4.6.2",
-  "prettier": "^3.3.3"
+"eslint": "^8.57.1",
+"@typescript-eslint/eslint-plugin": "^6.21.0",
+"@typescript-eslint/parser": "^6.21.0",
+"eslint-plugin-react": "^7.37.2",
+"eslint-plugin-react-hooks": "^4.6.2",
+"prettier": "^3.3.3"
 }
 
 ### テスト
 
 {
-  "vitest": "^1.6.0",
-  "@testing-library/react": "^14.3.1",
-  "@testing-library/jest-dom": "^6.6.3",
-  "jsdom": "^24.1.3"
+"vitest": "^1.6.0",
+"@testing-library/react": "^14.3.1",
+"@testing-library/jest-dom": "^6.6.3",
+"jsdom": "^24.1.3"
 }
 
 ### その他
 
 {
-  "concurrently": "^8.2.2"
+"concurrently": "^8.2.2"
 }
 
 ## 4. npm scripts
 
 ### Makefileと連携する形で、以下のスクリプトを定義
 
+```json
 {
   "scripts": {
     "dev": "vite",
@@ -118,6 +119,7 @@ jsonwebtoken（JWT認証）
     "typecheck": "tsc --noEmit"
   }
 }
+```
 
 ### スクリプトの役割
 
@@ -133,27 +135,27 @@ typecheck: TypeScript型チェック
 ## 5. Electron Builder設定
 
 {
-  "build": {
-    "appId": "com.linuc.learning.app",
-    "productName": "LinuC学習アプリ",
-    "directories": {
-      "output": "release",
-      "buildResources": "resources"
-    },
-    "files": [
-      "dist/**/*",
-      "package.json"
-    ],
-    "win": {
-      "target": ["nsis"],
-      "icon": "resources/icon.ico"
-    },
-    "linux": {
-      "target": ["AppImage", "deb"],
-      "icon": "resources/icon.png",
-      "category": "Education"
-    }
-  }
+"build": {
+"appId": "com.linuc.learning.app",
+"productName": "LinuC学習アプリ",
+"directories": {
+"output": "release",
+"buildResources": "resources"
+},
+"files": [
+"dist/**/*",
+"package.json"
+],
+"win": {
+"target": ["nsis"],
+"icon": "resources/icon.ico"
+},
+"linux": {
+"target": ["AppImage", "deb"],
+"icon": "resources/icon.png",
+"category": "Education"
+}
+}
 }
 
 ## 作成するファイル
@@ -211,14 +213,14 @@ npm run format     # フォーマット
 
   package.json - Node.jsプロジェクト定義ファイル  
   Electron 26.x + React 18 + TypeScript 5.x + Vite構成  
-  完全な依存関係定義（22パッケージ）  
+  完全な依存関係定義（22パッケージ）
 
 - ✅ npm scripts定義
 
   開発: npm run dev, npm start  
   ビルド: npm run build, npm run dist  
   テスト: npm test, npm run test:watch  
-  品質チェック: npm run lint, npm run format, npm run typecheck  
+  品質チェック: npm run lint, npm run format, npm run typecheck
 
 - ✅ Electron Builder設定
 

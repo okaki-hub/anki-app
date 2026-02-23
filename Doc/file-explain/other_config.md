@@ -66,7 +66,7 @@ Tailwind CSSとAutoprefixerをパイプラインに登録
 
 ## 利用の流れ
 
-```
+```txt
 src/renderer/index.css   (Tailwindディレクティブを記述)
         ↓
   postcss.config.js      (Tailwind + Autoprefixerで変換)
@@ -119,7 +119,7 @@ src/renderer/index.css   (Tailwindディレクティブを記述)
 
 ## 使い分け
 
-```
+```txt
 ESLint   → コードの「品質」（バグの元になる書き方を防ぐ）
 Prettier → コードの「見た目」（スタイルを統一する）
 ```
