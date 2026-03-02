@@ -1,0 +1,73 @@
+/*
+ * Tailwind CSS ディレクティブ
+ *
+ * この3行がTailwindの核心部分。
+ * PostCSS（postcss.config.js）がビルド時にこれらを実際のCSSに展開する。
+ *
+ * @tailwind base
+ *   - ブラウザのデフォルトスタイルをリセットする（Preflight）
+ *   - h1〜h6, p, ul などの余白・フォントサイズをゼロベースに揃える
+ *
+ * @tailwind components
+ *   - Tailwindのコンポーネントクラスを展開する
+ *   - 現時点では空だが、@layer components でカスタムクラスを追加できる
+ *
+ * @tailwind utilities
+ *   - bg-*, text-*, flex など全ユーティリティクラスを展開する
+ *   - JITモードにより実際に使われたクラスだけが出力される
+ */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * グローバルベーススタイル
+ *
+ * Tailwindのリセット後に適用するアプリ共通のスタイル。
+ * コンポーネント固有のスタイルはここに書かず、
+ * 各 .tsx ファイルの className で管理する。
+ */
+@layer base {
+  /*
+   * html / body
+   * - アプリ全体の高さを画面いっぱいに設定
+   * - フォントのアンチエイリアスを有効化（macOS向け）
+   * - スクロールバーのちらつきを防ぐ
+   */
+  html,
+  body {
+    @apply h-full;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /*
+   * #root
+   * - Reactのマウントポイントを画面いっぱいに広げる
+   * - main.tsx で <div id="root"> にマウントされる
+   */
+  #root {
+    @apply h-full;
+  }
+
+  /*
+   * スクロールバーのスタイル（Webkit系: Chrome/Electron）
+   * - デフォルトのスクロールバーをアプリのテーマに合わせる
+   */
+  ::-webkit-scrollbar {
+    @apply w-1.5;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #0a0e17; /* app-bg */
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #1e293b; /* app-border */
+    @apply rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #334155; /* app-border-light */
+  }
+}

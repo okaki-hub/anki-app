@@ -118,6 +118,7 @@ typecheck: ## Run TypeScript type check
 clean: ## Remove build artifacts
 	@echo "[clean] Cleaning..."
 	rm -rf dist
+	rm -rf dist-electron
 	rm -rf out
 	rm -rf build
 	rm -rf .vite

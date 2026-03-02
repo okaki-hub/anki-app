@@ -1,0 +1,156 @@
+import { app, BrowserWindow, ipcMain } from "electron";
+import path from "path";
+
+// ============================================================
+// 定数
+// ============================================================
+
+/**
+ * 開発モードかどうかの判定
+ * - vite-plugin-electron が開発サーバー起動時に VITE_DEV_SERVER_URL を自動で設定する
+ * - この環境変数が存在すれば開発モード、なければ本番モード
+ */
+const DEV_SERVER_URL = process.env["VITE_DEV_SERVER_URL"];
+const isDev = !!DEV_SERVER_URL;
+
+// ============================================================
+// ウィンドウ管理
+// ============================================================
+
+/**
+ * メインウィンドウのインスタンス
+ * - null: ウィンドウが存在しない状態（起動前・破棄後）
+ */
+let mainWindow: BrowserWindow | null = null;
+
+/**
+ * メインウィンドウを生成する
+ *
+ * BrowserWindow = Electronが管理するウィンドウ1枚に相当する
+ * webPreferences でセキュリティ設定とpreloadスクリプトを指定する
+ */
+function createWindow(): void {
+  mainWindow = new BrowserWindow({
+    width: 1280,
+    height: 800,
+    minWidth: 900,
+    minHeight: 600,
+    // ウィンドウの見た目
+    backgroundColor: "#0a0e17", // アプリのベース背景色（モックに合わせた値）
+    show: false, // 描画完了後に表示する（白い画面のちらつきを防ぐ）
+    webPreferences: {
+      /**
+       * preloadスクリプトのパス
+       * - ビルド後は dist/preload/index.js に出力される
+       * - Renderer から安全に Node.js API を呼び出す橋渡し役
+       */
+      preload: path.join(__dirname, "../preload/index.js"),
+
+      /**
+       * contextIsolation: true（デフォルト・推奨）
+       * - RendererプロセスとpreloadのJSコンテキストを分離する
+       * - preloadで明示的に公開したAPIだけがRendererから使える
+       */
+      contextIsolation: true,
+
+      /**
+       * nodeIntegration: false（デフォルト・推奨）
+       * - RendererプロセスでNode.js APIを直接使用させない
+       * - XSS攻撃によるNode.js APIの悪用を防ぐ
+       */
+      nodeIntegration: false,
+    },
+  });
+
+  // ============================================================
+  // コンテンツの読み込み
+  // ============================================================
+
+  if (isDev) {
+    // 開発時: Vite開発サーバーからHTMLを読み込む（HMR有効）
+    mainWindow.loadURL(DEV_SERVER_URL);
+    // 開発者ツールを自動で開く
+    mainWindow.webContents.openDevTools();
+  } else {
+    // 本番時: ビルド済みのHTMLファイルを読み込む
+    mainWindow.loadFile(path.join(__dirname, "../renderer/index.html"));
+  }
+
+  // ============================================================
+  // ウィンドウイベント
+  // ============================================================
+
+  /**
+   * ready-to-show
+   * - DOMの描画が完了してから表示する
+   * - 真っ白な画面が一瞬表示される「白フラッシュ」を防ぐ
+   */
+  mainWindow.once("ready-to-show", () => {
+    mainWindow?.show();
+  });
+
+  /**
+   * closed
+   * - ウィンドウが閉じられたらインスタンスを解放する
+   * - メモリリーク防止のためnullを代入する
+   */
+  mainWindow.on("closed", () => {
+    mainWindow = null;
+  });
+}
+
+// ============================================================
+// アプリライフサイクル
+// ============================================================
+
+/**
+ * ready
+ * - Electronの初期化が完了したら呼ばれる
+ * - ウィンドウ生成やIPC登録はここで行う
+ */
+app.whenReady().then(() => {
+  createWindow();
+
+  /**
+   * activate（macOS向け）
+   * - Dockのアイコンをクリックしたときにウィンドウを再生成する
+   * - macOSではウィンドウを閉じてもアプリが終了しないため
+   */
+  app.on("activate", () => {
+    if (BrowserWindow.getAllWindows().length === 0) {
+      createWindow();
+    }
+  });
+});
+
+/**
+ * window-all-closed
+ * - すべてのウィンドウが閉じられたときの処理
+ * - macOS以外（Windows・Linux）ではアプリを終了する
+ */
+app.on("window-all-closed", () => {
+  if (process.platform !== "darwin") {
+    app.quit();
+  }
+});
+
+// ============================================================
+// IPC ハンドラー
+// ============================================================
+
+/**
+ * IPC（Inter-Process Communication）
+ * - RendererプロセスからMainプロセスへのリクエストを受け取る
+ * - preload/index.ts で定義した contextBridge 経由で呼ばれる
+ *
+ * 命名規則: "<ドメイン>:<アクション>"
+ * 例）"history:getAll", "profile:save"
+ */
+
+/**
+ * アプリバージョンを返す
+ * - Rendererがバージョン情報を表示する際に使用
+ */
+ipcMain.handle("app:getVersion", () => {
+  return app.getVersion();
+});

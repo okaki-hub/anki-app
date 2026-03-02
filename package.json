@@ -3,7 +3,6 @@
   "version": "0.1.0",
   "description": "LinuC学習アプリ - ターミナルコマンド学習ツール",
   "main": "dist/main/index.js",
-  "type": "module",
   "author": "",
   "license": "MIT",
   "keywords": [
@@ -16,7 +15,7 @@
   ],
   "scripts": {
     "dev": "vite",
-    "start": "concurrently \"npm run dev\" \"wait-on http://localhost:5173 && electron .\"",
+    "start": "vite",
     "build": "tsc && vite build",
     "build:main": "tsc -p tsconfig.main.json",
     "build:renderer": "vite build",
