@@ -7,16 +7,11 @@ import path from "path";
 
 /**
  * 開発モードかどうかの判定
- * - `npm run dev` 時は ELECTRON_DEV 環境変数が "true" になる
- * - 本番ビルド時は undefined になる
+ * - vite-plugin-electron が開発サーバー起動時に VITE_DEV_SERVER_URL を自動で設定する
+ * - この環境変数が存在すれば開発モード、なければ本番モード
  */
-const isDev = process.env["ELECTRON_DEV"] === "true";
-
-/**
- * Vite開発サーバーのURL
- * - 開発時はここからHTMLを読み込む
- */
-const DEV_SERVER_URL = "http://localhost:5173";
+const DEV_SERVER_URL = process.env["VITE_DEV_SERVER_URL"];
+const isDev = !!DEV_SERVER_URL;
 
 // ============================================================
 // ウィンドウ管理
