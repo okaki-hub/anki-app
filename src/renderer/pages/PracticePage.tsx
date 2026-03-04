@@ -1,0 +1,161 @@
+import { useState, useRef, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { QUESTIONS } from "../data/questions";
+import { ProgressBar } from "../components/ProgressBar";
+
+type AnswerResult = {
+  questionId: number;
+  correct: boolean;
+  userInput: string;
+};
+
+export function PracticePage() {
+  const navigate = useNavigate();
+  const [qIndex, setQIndex] = useState(0);
+  const [input, setInput] = useState("");
+  const [judged, setJudged] = useState(false);
+  const [isCorrect, setIsCorrect] = useState(false);
+  const [showHint, setShowHint] = useState(false);
+  const [results, setResults] = useState<AnswerResult[]>([]);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const q = QUESTIONS[qIndex];
+  const isLast = qIndex === QUESTIONS.length - 1;
+
+  // 問題切替時にinputにフォーカス
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, [qIndex]);
+
+  const handleSubmit = () => {
+    if (!input.trim() || judged) return;
+    const correct = input.trim() === q.answer;
+    setIsCorrect(correct);
+    setJudged(true);
+    setResults((prev) => [
+      ...prev,
+      { questionId: q.id, correct, userInput: input.trim() },
+    ]);
+  };
+
+  const handleNext = () => {
+    if (isLast) {
+      // 結果画面へ遷移（回答データをstateで渡す）
+      navigate("/practice/result", {
+        state: { results: [...results] },
+      });
+    } else {
+      setQIndex((i) => i + 1);
+      setInput("");
+      setJudged(false);
+      setIsCorrect(false);
+      setShowHint(false);
+    }
+  };
+
+  return (
+    <div>
+      {/* ヘッダー：カテゴリ・難易度・問題番号 */}
+      <div className="flex justify-between items-center mb-6">
+        <div className="flex gap-2">
+          <span className="inline-block px-3 py-0.5 rounded-full text-xs font-semibold bg-accent/10 text-accent">
+            {q.category}
+          </span>
+          <span className="inline-block px-3 py-0.5 rounded-full text-xs font-semibold bg-warning/10 text-warning">
+            {q.difficulty}
+          </span>
+        </div>
+        <span className="text-sm text-text-dim">
+          問題 <strong className="text-text">{qIndex + 1}</strong> / {QUESTIONS.length}
+        </span>
+      </div>
+
+      {/* 進捗バー */}
+      <div className="mb-6">
+        <ProgressBar pct={((qIndex + 1) / QUESTIONS.length) * 100} />
+      </div>
+
+      {/* 問題文 */}
+      <div className="bg-app-card border-l-4 border-accent border-y border-r border-app-border rounded-xl p-6 mb-6">
+        <div className="text-xs text-text-dim mb-3">問題</div>
+        <p className="text-base font-semibold leading-relaxed">{q.question}</p>
+      </div>
+
+      {/* ターミナル入力エリア */}
+      <div className="bg-black rounded-xl p-5 border border-app-border font-mono text-sm mb-5">
+        {/* 回答済みの行 */}
+        {judged && (
+          <div className="mb-3">
+            <span className="text-success">user@linuc-lab:~$</span>{" "}
+            <span className={isCorrect ? "text-success" : "text-danger"}>{input}</span>
+          </div>
+        )}
+
+        {/* 入力行 */}
+        {!judged ? (
+          <div className="flex items-center gap-2">
+            <span className="text-success">user@linuc-lab:~$</span>
+            <input
+              ref={inputRef}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
+              placeholder="コマンドを入力..."
+              className="flex-1 bg-transparent border-none outline-none text-text placeholder:text-text-dim/50 font-mono"
+            />
+          </div>
+        ) : (
+          /* 判定結果 */
+          <div className="pt-2">
+            {isCorrect ? (
+              <p className="text-success text-sm">✓ 正解！素晴らしいです！</p>
+            ) : (
+              <div>
+                <p className="text-danger text-sm mb-2">✗ 不正解</p>
+                <p className="text-text-dim text-xs">
+                  正解:{" "}
+                  <code className="text-accent">{q.answer}</code>
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* アクションボタン */}
+      <div className="flex gap-3 items-center">
+        {!judged ? (
+          <>
+            <button
+              onClick={handleSubmit}
+              className="px-6 py-2.5 rounded-lg bg-accent text-app-bg font-bold text-sm hover:bg-accent/90 transition-colors font-mono"
+            >
+              実行 (Enter)
+            </button>
+            <button
+              onClick={() => setShowHint(true)}
+              disabled={showHint}
+              className="px-6 py-2.5 rounded-lg border border-app-border text-text-dim text-sm hover:border-warning/50 hover:text-warning transition-colors disabled:opacity-40"
+            >
+              ヒント
+            </button>
+          </>
+        ) : (
+          <button
+            onClick={handleNext}
+            className="px-6 py-2.5 rounded-lg bg-accent text-app-bg font-bold text-sm hover:bg-accent/90 transition-colors font-mono"
+          >
+            {isLast ? "結果を見る →" : "次の問題 →"}
+          </button>
+        )}
+      </div>
+
+      {/* ヒント */}
+      {showHint && (
+        <div className="mt-4 p-4 rounded-lg border-l-4 border-warning bg-warning/5 text-warning text-sm">
+          {q.hint}
+        </div>
+      )}
+    </div>
+  );
+}
