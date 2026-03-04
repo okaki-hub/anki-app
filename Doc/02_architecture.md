@@ -2,11 +2,9 @@
 
 ## システム構成
 
-```
 [Renderer (UI)] <---> [Preload (安全橋渡し)] <---> [Main (OS操作/DB)]
            \
            JSON/DB
-```
 
 ## 技術スタック
 
@@ -32,7 +30,6 @@
 
 ## ディレクトリ構成
 
-```
 project/
 ├── package.json         # プロジェクト定義、依存関係
 ├── node_modules         # npmライブラリ
@@ -42,7 +39,6 @@ project/
     ├── preload/         # Preloadスクリプト (RendererとMainの安全な橋渡し)
     ├── renderer/        # UI・画面表示 (React, Tailwind)
     └── tools/           # ビジネスロジック・共通ユーティリティ
-```
 
 ### 各フォルダの役割
 
