@@ -6,6 +6,8 @@ import { PracticePage } from "./pages/PracticePage";
 import { ResultPage } from "./pages/ResultPage";
 import { HistoryPage } from "./pages/HistoryPage";
 import { TasksPage } from "./pages/TasksPage";
+import { ProfilePage } from "./pages/ProfilePage";
+import { SettingsPage } from "./pages/SettingsPage";
 
 function App() {
   return (
@@ -18,8 +20,8 @@ function App() {
           <Route path="/practice/result"  element={<ResultPage />} />
           <Route path="/history"          element={<HistoryPage />} />
           <Route path="/tasks"            element={<TasksPage />} />
-          <Route path="/profile"          element={<div className="text-text-dim">Profile（未実装）</div>} />
-          <Route path="/settings"         element={<div className="text-text-dim">Settings（未実装）</div>} />
+          <Route path="/profile"          element={<ProfilePage />} />
+          <Route path="/settings"         element={<SettingsPage />} />
         </Route>
       </Routes>
     </BrowserRouter>
