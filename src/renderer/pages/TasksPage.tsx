@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { TASKS_DATA, type Task, type TaskStatus } from "../data/tasks";
+import type { TaskStatus } from "../data/tasks";
+import { useTasks } from "../hooks/useTasks";
 
 const STATUS_LABELS: Record<TaskStatus, string> = {
   todo:        "未着手",
@@ -20,8 +21,14 @@ const DIFFICULTY_CLASSES: Record<string, string> = {
 };
 
 export function TasksPage() {
-  const [tasks, setTasks] = useState<Task[]>(TASKS_DATA);
+  const { tasks, loading, saveTasks } = useTasks();
   const [filter, setFilter] = useState<TaskStatus | "all">("all");
+
+  if (loading) return (
+    <div className="flex items-center justify-center h-40 text-text-dim text-sm">
+      読み込み中...
+    </div>
+  );
 
   const doneCount = tasks.filter((t) => t.status === "done").length;
   const inProgressCount = tasks.filter((t) => t.status === "in_progress").length;
@@ -31,13 +38,12 @@ export function TasksPage() {
 
   function cycleStatus(id: number) {
     const order: TaskStatus[] = ["todo", "in_progress", "done"];
-    setTasks((prev) =>
-      prev.map((t) => {
-        if (t.id !== id) return t;
-        const next = order[(order.indexOf(t.status) + 1) % order.length];
-        return { ...t, status: next };
-      }),
-    );
+    const updated = tasks.map((t) => {
+      if (t.id !== id) return t;
+      const next = order[(order.indexOf(t.status) + 1) % order.length];
+      return { ...t, status: next };
+    });
+    saveTasks(updated);
   }
 
   return (

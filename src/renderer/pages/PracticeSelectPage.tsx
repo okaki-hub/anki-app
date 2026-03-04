@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { CATEGORIES } from "../data/questions";
 import { ProgressBar } from "../components/ProgressBar";
+import { useQuestions } from "../hooks/useQuestions";
 
 // ダミーの進捗率（将来的にIPC経由で取得）
 const CATEGORY_PROGRESS: Record<number, number> = {
@@ -11,6 +11,13 @@ const CATEGORY_PROGRESS: Record<number, number> = {
 export function PracticeSelectPage() {
   const navigate = useNavigate();
   const [hoveredId, setHoveredId] = useState<number | null>(null);
+  const { categories, loading } = useQuestions();
+
+  if (loading) return (
+    <div className="flex items-center justify-center h-40 text-text-dim text-sm">
+      読み込み中...
+    </div>
+  );
 
   return (
     <div>
@@ -20,7 +27,7 @@ export function PracticeSelectPage() {
       </p>
 
       <div className="grid grid-cols-3 gap-4">
-        {CATEGORIES.map((cat) => {
+        {categories.map((cat) => {
           const isHovered = hoveredId === cat.id;
           return (
             <button

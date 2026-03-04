@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { ProgressBar } from "../components/ProgressBar";
+import { useHistory } from "../hooks/useHistory";
 
 // ダミーデータ（将来的にIPC経由で取得）
 const STATS = {
@@ -16,12 +17,6 @@ const CATEGORY_PROGRESS = [
   { name: "プロセス管理",   pct: 25, color: "#f87171" },
 ];
 
-const RECENT_HISTORY = [
-  { id: 1, date: "2026-02-15", category: "ファイル操作", correct: 8,  total: 10, score: 80  },
-  { id: 2, date: "2026-02-14", category: "テキスト処理", correct: 6,  total: 10, score: 60  },
-  { id: 3, date: "2026-02-13", category: "権限管理",     correct: 9,  total: 10, score: 90  },
-];
-
 function scoreBadgeClass(score: number) {
   if (score >= 80) return "bg-success/10 text-success";
   if (score >= 60) return "bg-warning/10 text-warning";
@@ -30,6 +25,8 @@ function scoreBadgeClass(score: number) {
 
 export function HomePage() {
   const navigate = useNavigate();
+  const { history } = useHistory();
+  const recentHistory = history.slice(0, 3);
   const overallPct = Math.round((STATS.answered / STATS.total) * 100);
 
   return (
@@ -140,7 +137,7 @@ export function HomePage() {
               </tr>
             </thead>
             <tbody>
-              {RECENT_HISTORY.map((h) => (
+              {recentHistory.map((h) => (
                 <tr key={h.id} className="border-b border-app-border last:border-0">
                   <td className="px-3 py-2.5 text-text-dim">{h.date}</td>
                   <td className="px-3 py-2.5">{h.category}</td>

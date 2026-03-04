@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { QUESTIONS } from "../data/questions";
 import { ProgressBar } from "../components/ProgressBar";
+import { useQuestions } from "../hooks/useQuestions";
 
 type AnswerResult = {
   questionId: number;
@@ -11,6 +11,7 @@ type AnswerResult = {
 
 export function PracticePage() {
   const navigate = useNavigate();
+  const { questions, loading } = useQuestions();
   const [qIndex, setQIndex] = useState(0);
   const [input, setInput] = useState("");
   const [judged, setJudged] = useState(false);
@@ -19,13 +20,19 @@ export function PracticePage() {
   const [results, setResults] = useState<AnswerResult[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const q = QUESTIONS[qIndex];
-  const isLast = qIndex === QUESTIONS.length - 1;
-
   // 問題切替時にinputにフォーカス
   useEffect(() => {
     inputRef.current?.focus();
   }, [qIndex]);
+
+  if (loading) return (
+    <div className="flex items-center justify-center h-40 text-text-dim text-sm">
+      読み込み中...
+    </div>
+  );
+
+  const q = questions[qIndex];
+  const isLast = qIndex === questions.length - 1;
 
   const handleSubmit = () => {
     if (!input.trim() || judged) return;
@@ -66,13 +73,13 @@ export function PracticePage() {
           </span>
         </div>
         <span className="text-sm text-text-dim">
-          問題 <strong className="text-text">{qIndex + 1}</strong> / {QUESTIONS.length}
+          問題 <strong className="text-text">{qIndex + 1}</strong> / {questions.length}
         </span>
       </div>
 
       {/* 進捗バー */}
       <div className="mb-6">
-        <ProgressBar pct={((qIndex + 1) / QUESTIONS.length) * 100} />
+        <ProgressBar pct={((qIndex + 1) / questions.length) * 100} />
       </div>
 
       {/* 問題文 */}

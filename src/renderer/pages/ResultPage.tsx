@@ -1,5 +1,5 @@
 import { useNavigate, useLocation } from "react-router-dom";
-import { QUESTIONS } from "../data/questions";
+import { useQuestions } from "../hooks/useQuestions";
 import { ProgressBar } from "../components/ProgressBar";
 
 type AnswerResult = {
@@ -16,9 +16,16 @@ export function ResultPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const state = (location.state ?? {}) as LocationState;
+  const { questions, loading } = useQuestions();
+
+  if (loading) return (
+    <div className="flex items-center justify-center h-40 text-text-dim text-sm">
+      読み込み中...
+    </div>
+  );
 
   // PracticePageから渡された回答データ。直接アクセス時はダミーデータを使用
-  const results: AnswerResult[] = state.results ?? QUESTIONS.map((q) => ({
+  const results: AnswerResult[] = state.results ?? questions.map((q) => ({
     questionId: q.id,
     correct: false,
     userInput: "",
@@ -76,7 +83,7 @@ export function ResultPage() {
       <div className="bg-app-card border border-app-border rounded-xl p-6 max-w-lg mx-auto mb-6">
         <div className="text-sm font-semibold mb-4">回答詳細</div>
         {results.map((r, i) => {
-          const q = QUESTIONS.find((q) => q.id === r.questionId);
+          const q = questions.find((q) => q.id === r.questionId);
           if (!q) return null;
           return (
             <div

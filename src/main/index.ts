@@ -1,5 +1,6 @@
 import { app, BrowserWindow, ipcMain } from "electron";
 import path from "path";
+import fs from "node:fs/promises";
 
 // ============================================================
 // 定数
@@ -153,4 +154,77 @@ app.on("window-all-closed", () => {
  */
 ipcMain.handle("app:getVersion", () => {
   return app.getVersion();
+});
+
+// ============================================================
+// データ IPC ハンドラー
+// ============================================================
+
+/**
+ * バンドルされたリソースファイルのパスを返す
+ * - 開発時: プロジェクトルート/resources/data/
+ * - 本番時: app.asar外のresources/data/
+ */
+function getResourceDataPath(filename: string): string {
+  const base = app.isPackaged
+    ? path.join(process.resourcesPath, "data")
+    : path.join(app.getAppPath(), "resources", "data");
+  return path.join(base, filename);
+}
+
+/**
+ * ユーザーデータのパスを返す（読み書き可能）
+ * - OS標準のアプリデータディレクトリ配下に保存する
+ */
+function getUserDataPath(filename: string): string {
+  return path.join(app.getPath("userData"), "data", filename);
+}
+
+/**
+ * 初回起動時にリソースのJSONをユーザーデータ領域へコピーする
+ * - ファイルが既に存在する場合はスキップ（ユーザーの変更を上書きしない）
+ */
+async function initUserDataFile(filename: string): Promise<void> {
+  const dest = getUserDataPath(filename);
+  try {
+    await fs.access(dest);
+  } catch {
+    const src = getResourceDataPath(filename);
+    await fs.mkdir(path.dirname(dest), { recursive: true });
+    await fs.copyFile(src, dest);
+  }
+}
+
+/** 問題・カテゴリ一覧を返す（バンドルリソースから読み取り専用） */
+ipcMain.handle("data:getQuestions", async () => {
+  const raw = await fs.readFile(getResourceDataPath("questions.json"), "utf-8");
+  return JSON.parse(raw);
+});
+
+/** 学習履歴一覧を返す（ユーザーデータから読み込み） */
+ipcMain.handle("data:getHistory", async () => {
+  await initUserDataFile("history.json");
+  const raw = await fs.readFile(getUserDataPath("history.json"), "utf-8");
+  return JSON.parse(raw);
+});
+
+/** 学習履歴を保存する */
+ipcMain.handle("data:saveHistory", async (_event, entries: unknown) => {
+  const dest = getUserDataPath("history.json");
+  await fs.mkdir(path.dirname(dest), { recursive: true });
+  await fs.writeFile(dest, JSON.stringify(entries, null, 2));
+});
+
+/** タスク一覧を返す（ユーザーデータから読み込み） */
+ipcMain.handle("data:getTasks", async () => {
+  await initUserDataFile("tasks.json");
+  const raw = await fs.readFile(getUserDataPath("tasks.json"), "utf-8");
+  return JSON.parse(raw);
+});
+
+/** タスク一覧を保存する */
+ipcMain.handle("data:saveTasks", async (_event, tasks: unknown) => {
+  const dest = getUserDataPath("tasks.json");
+  await fs.mkdir(path.dirname(dest), { recursive: true });
+  await fs.writeFile(dest, JSON.stringify(tasks, null, 2));
 });

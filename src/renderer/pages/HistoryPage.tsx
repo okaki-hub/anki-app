@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { HISTORY_DATA, type HistoryEntry } from "../data/history";
+import type { HistoryEntry } from "../data/history";
+import { useHistory } from "../hooks/useHistory";
 
 function scoreBadgeClass(score: number) {
   if (score >= 80) return "bg-success/10 text-success";
@@ -7,14 +8,20 @@ function scoreBadgeClass(score: number) {
   return "bg-danger/10 text-danger";
 }
 
-// サマリー統計の計算
-const totalSessions = HISTORY_DATA.length;
-const avgAccuracy = Math.round(
-  HISTORY_DATA.reduce((sum, h) => sum + h.score, 0) / totalSessions,
-);
-
 export function HistoryPage() {
+  const { history, loading } = useHistory();
   const [selected, setSelected] = useState<HistoryEntry | null>(null);
+
+  if (loading) return (
+    <div className="flex items-center justify-center h-40 text-text-dim text-sm">
+      読み込み中...
+    </div>
+  );
+
+  const totalSessions = history.length;
+  const avgAccuracy = totalSessions > 0
+    ? Math.round(history.reduce((sum, h) => sum + h.score, 0) / totalSessions)
+    : 0;
 
   return (
     <div>
@@ -24,8 +31,8 @@ export function HistoryPage() {
       {/* サマリーカード */}
       <div className="grid grid-cols-3 gap-4 mb-6">
         {[
-          { label: "総学習回数", value: `${totalSessions}回`,  icon: "📚", color: "text-accent"   },
-          { label: "平均正答率", value: `${avgAccuracy}%`,     icon: "📈", color: "text-success"  },
+          { label: "総学習回数", value: `${totalSessions}回`,      icon: "📚", color: "text-accent"   },
+          { label: "平均正答率", value: `${avgAccuracy}%`,         icon: "📈", color: "text-success"  },
           { label: "総問題数",   value: `${totalSessions * 10}問`, icon: "⏱", color: "text-warning" },
         ].map((s) => (
           <div key={s.label} className="bg-app-card border border-app-border rounded-xl p-5 flex items-center gap-4">
@@ -55,7 +62,7 @@ export function HistoryPage() {
               </tr>
             </thead>
             <tbody>
-              {HISTORY_DATA.map((h) => (
+              {history.map((h) => (
                 <tr
                   key={h.id}
                   className="border-b border-app-border last:border-0 hover:bg-white/[0.02] transition-colors"
