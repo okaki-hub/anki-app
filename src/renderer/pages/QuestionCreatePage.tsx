@@ -1,0 +1,195 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import type { Difficulty } from "../data/questions";
+import { useQuestions } from "../hooks/useQuestions";
+
+type FormState = {
+  category: string;
+  difficulty: Difficulty;
+  question: string;
+  answer: string;
+  hint: string;
+};
+
+const DIFFICULTIES: Difficulty[] = ["初級", "中級", "上級"];
+
+const INITIAL_FORM: FormState = {
+  category: "",
+  difficulty: "初級",
+  question: "",
+  answer: "",
+  hint: "",
+};
+
+export function QuestionCreatePage() {
+  const navigate = useNavigate();
+  const { categories, loading, addQuestion } = useQuestions();
+
+  const [form, setForm] = useState<FormState>(INITIAL_FORM);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState("");
+
+  if (loading) return (
+    <div className="flex items-center justify-center h-40 text-text-dim text-sm">
+      読み込み中...
+    </div>
+  );
+
+  function set<K extends keyof FormState>(key: K, value: FormState[K]) {
+    setForm((prev) => ({ ...prev, [key]: value }));
+    setSaved(false);
+    setError("");
+  }
+
+  function validate(): string {
+    if (!form.category)  return "カテゴリを選択してください";
+    if (!form.question.trim()) return "問題文を入力してください";
+    if (!form.answer.trim())   return "解答を入力してください";
+    if (!form.hint.trim())     return "ヒントを入力してください";
+    return "";
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const err = validate();
+    if (err) { setError(err); return; }
+
+    setSaving(true);
+    try {
+      await addQuestion({
+        category:   form.category,
+        difficulty: form.difficulty,
+        question:   form.question.trim(),
+        answer:     form.answer.trim(),
+        hint:       form.hint.trim(),
+      });
+      setSaved(true);
+      setForm({ ...INITIAL_FORM, category: form.category, difficulty: form.difficulty });
+    } catch {
+      setError("保存に失敗しました。もう一度お試しください。");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const labelClass = "block text-xs font-semibold text-text-dim mb-1.5";
+  const inputClass =
+    "w-full bg-app-input border border-app-border rounded-lg px-4 py-2.5 text-sm text-text placeholder:text-text-dim/50 focus:outline-none focus:border-accent transition-colors";
+  const selectClass =
+    "w-full bg-app-input border border-app-border rounded-lg px-4 py-2.5 text-sm text-text focus:outline-none focus:border-accent transition-colors appearance-none cursor-pointer";
+
+  return (
+    <div className="max-w-2xl">
+      <h2 className="text-2xl font-extrabold mb-2">問題作成</h2>
+      <p className="text-text-dim text-sm mb-7">新しい問題を追加します</p>
+
+      <form onSubmit={handleSubmit} className="bg-app-card border border-app-border rounded-xl p-6 flex flex-col gap-5">
+
+        {/* カテゴリ・難易度（2列） */}
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className={labelClass}>カテゴリ <span className="text-danger">*</span></label>
+            <div className="relative">
+              <select
+                value={form.category}
+                onChange={(e) => set("category", e.target.value)}
+                className={selectClass}
+              >
+                <option value="" disabled>選択してください</option>
+                {categories.map((cat) => (
+                  <option key={cat.id} value={cat.name}>{cat.icon} {cat.name}</option>
+                ))}
+              </select>
+              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-text-dim text-xs">▼</span>
+            </div>
+          </div>
+
+          <div>
+            <label className={labelClass}>難易度 <span className="text-danger">*</span></label>
+            <div className="relative">
+              <select
+                value={form.difficulty}
+                onChange={(e) => set("difficulty", e.target.value as Difficulty)}
+                className={selectClass}
+              >
+                {DIFFICULTIES.map((d) => (
+                  <option key={d} value={d}>{d}</option>
+                ))}
+              </select>
+              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-text-dim text-xs">▼</span>
+            </div>
+          </div>
+        </div>
+
+        {/* 問題文 */}
+        <div>
+          <label className={labelClass}>問題文 <span className="text-danger">*</span></label>
+          <textarea
+            rows={3}
+            value={form.question}
+            onChange={(e) => set("question", e.target.value)}
+            placeholder="例: カレントディレクトリのファイルを詳細表示するコマンドは？"
+            className={`${inputClass} resize-none leading-relaxed`}
+          />
+        </div>
+
+        {/* 解答 */}
+        <div>
+          <label className={labelClass}>解答（コマンド） <span className="text-danger">*</span></label>
+          <input
+            type="text"
+            value={form.answer}
+            onChange={(e) => set("answer", e.target.value)}
+            placeholder="例: ls -la"
+            className={`${inputClass} font-mono`}
+          />
+        </div>
+
+        {/* ヒント */}
+        <div>
+          <label className={labelClass}>ヒント <span className="text-danger">*</span></label>
+          <input
+            type="text"
+            value={form.hint}
+            onChange={(e) => set("hint", e.target.value)}
+            placeholder="例: ls コマンドにオプションを付けます"
+            className={inputClass}
+          />
+        </div>
+
+        {/* エラー */}
+        {error && (
+          <p className="text-danger text-xs bg-danger/10 border border-danger/20 rounded-lg px-4 py-2.5">
+            {error}
+          </p>
+        )}
+
+        {/* 保存成功 */}
+        {saved && (
+          <p className="text-success text-xs bg-success/10 border border-success/20 rounded-lg px-4 py-2.5">
+            ✓ 問題を追加しました。続けて入力できます。
+          </p>
+        )}
+
+        {/* アクションボタン */}
+        <div className="flex gap-3 pt-1">
+          <button
+            type="submit"
+            disabled={saving}
+            className="px-6 py-2.5 rounded-lg bg-accent text-app-bg font-bold text-sm hover:bg-accent/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-mono"
+          >
+            {saving ? "保存中..." : "問題を追加"}
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate("/practice/select")}
+            className="px-6 py-2.5 rounded-lg border border-app-border text-text-dim text-sm hover:text-text transition-colors"
+          >
+            問題一覧へ
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}

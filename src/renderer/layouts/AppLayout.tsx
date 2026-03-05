@@ -6,8 +6,9 @@ const PAGE_TITLES: Record<string, string> = {
   "/practice":  "コマンド学習",
   "/history":   "学習履歴",
   "/tasks":     "タスク管理",
-  "/profile":   "プロフィール",
-  "/settings":  "設定",
+  "/profile":          "プロフィール",
+  "/settings":         "設定",
+  "/questions/create": "問題作成",
 };
 
 // プロフィールの頭文字（将来的にIPCで取得）
