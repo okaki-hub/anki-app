@@ -30,11 +30,12 @@ export function QuestionCreatePage() {
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState("");
 
-  if (loading) return (
-    <div className="flex items-center justify-center h-40 text-text-dim text-sm">
-      読み込み中...
-    </div>
-  );
+  if (loading)
+    return (
+      <div className="flex items-center justify-center h-40 text-text-dim text-sm">
+        読み込み中...
+      </div>
+    );
 
   function set<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -43,26 +44,29 @@ export function QuestionCreatePage() {
   }
 
   function validate(): string {
-    if (!form.category)  return "カテゴリを選択してください";
+    if (!form.category) return "カテゴリを選択してください";
     if (!form.question.trim()) return "問題文を入力してください";
-    if (!form.answer.trim())   return "解答を入力してください";
-    if (!form.hint.trim())     return "ヒントを入力してください";
+    if (!form.answer.trim()) return "解答を入力してください";
+    // if (!form.hint.trim())     return "ヒントを入力してください";
     return "";
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const err = validate();
-    if (err) { setError(err); return; }
+    if (err) {
+      setError(err);
+      return;
+    }
 
     setSaving(true);
     try {
       await addQuestion({
-        category:   form.category,
+        category: form.category,
         difficulty: form.difficulty,
-        question:   form.question.trim(),
-        answer:     form.answer.trim(),
-        hint:       form.hint.trim(),
+        question: form.question.trim(),
+        answer: form.answer.trim(),
+        hint: form.hint.trim(),
       });
       setSaved(true);
       setForm({ ...INITIAL_FORM, category: form.category, difficulty: form.difficulty });
@@ -84,29 +88,41 @@ export function QuestionCreatePage() {
       <h2 className="text-2xl font-extrabold mb-2">問題作成</h2>
       <p className="text-text-dim text-sm mb-7">新しい問題を追加します</p>
 
-      <form onSubmit={handleSubmit} className="bg-app-card border border-app-border rounded-xl p-6 flex flex-col gap-5">
-
+      <form
+        onSubmit={handleSubmit}
+        className="bg-app-card border border-app-border rounded-xl p-6 flex flex-col gap-5"
+      >
         {/* カテゴリ・難易度（2列） */}
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className={labelClass}>カテゴリ <span className="text-danger">*</span></label>
+            <label className={labelClass}>
+              カテゴリ <span className="text-danger">*</span>
+            </label>
             <div className="relative">
               <select
                 value={form.category}
                 onChange={(e) => set("category", e.target.value)}
                 className={selectClass}
               >
-                <option value="" disabled>選択してください</option>
+                <option value="" disabled>
+                  選択してください
+                </option>
                 {categories.map((cat) => (
-                  <option key={cat.id} value={cat.name}>{cat.icon} {cat.name}</option>
+                  <option key={cat.id} value={cat.name}>
+                    {cat.icon} {cat.name}
+                  </option>
                 ))}
               </select>
-              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-text-dim text-xs">▼</span>
+              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-text-dim text-xs">
+                ▼
+              </span>
             </div>
           </div>
 
           <div>
-            <label className={labelClass}>難易度 <span className="text-danger">*</span></label>
+            <label className={labelClass}>
+              難易度 <span className="text-danger">*</span>
+            </label>
             <div className="relative">
               <select
                 value={form.difficulty}
@@ -114,17 +130,23 @@ export function QuestionCreatePage() {
                 className={selectClass}
               >
                 {DIFFICULTIES.map((d) => (
-                  <option key={d} value={d}>{d}</option>
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
                 ))}
               </select>
-              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-text-dim text-xs">▼</span>
+              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-text-dim text-xs">
+                ▼
+              </span>
             </div>
           </div>
         </div>
 
         {/* 問題文 */}
         <div>
-          <label className={labelClass}>問題文 <span className="text-danger">*</span></label>
+          <label className={labelClass}>
+            問題文 <span className="text-danger">*</span>
+          </label>
           <textarea
             rows={3}
             value={form.question}
@@ -136,7 +158,9 @@ export function QuestionCreatePage() {
 
         {/* 解答 */}
         <div>
-          <label className={labelClass}>解答（コマンド） <span className="text-danger">*</span></label>
+          <label className={labelClass}>
+            解答（コマンド） <span className="text-danger">*</span>
+          </label>
           <input
             type="text"
             value={form.answer}
@@ -148,7 +172,7 @@ export function QuestionCreatePage() {
 
         {/* ヒント */}
         <div>
-          <label className={labelClass}>ヒント <span className="text-danger">*</span></label>
+          <label className={labelClass}>ヒント</label>
           <input
             type="text"
             value={form.hint}
