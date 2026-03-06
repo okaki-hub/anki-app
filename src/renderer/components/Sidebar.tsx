@@ -5,8 +5,9 @@ const NAV_ITEMS = [
   { id: "practice", path: "/practice",  icon: ">_", label: "コマンド学習" },
   { id: "history",  path: "/history",   icon: "≡",  label: "学習履歴" },
   { id: "tasks",    path: "/tasks",     icon: "☑",  label: "タスク管理" },
-  { id: "profile",  path: "/profile",   icon: "○",  label: "プロフィール" },
-  { id: "settings", path: "/settings",  icon: "⚙",  label: "設定" },
+  { id: "questions", path: "/questions/create", icon: "+", label: "問題作成" },
+  { id: "profile",   path: "/profile",         icon: "○", label: "プロフィール" },
+  { id: "settings",  path: "/settings",        icon: "⚙", label: "設定" },
 ] as const;
 
 export function Sidebar() {

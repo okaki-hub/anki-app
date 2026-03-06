@@ -44,4 +44,7 @@ contextBridge.exposeInMainWorld("electronAPI", {
 
   /** タスク一覧を保存する */
   saveTasks: (tasks: unknown) => ipcRenderer.invoke("data:saveTasks", tasks),
+
+  /** 問題・カテゴリ一覧を保存する */
+  saveQuestions: (data: unknown) => ipcRenderer.invoke("data:saveQuestions", data),
 });

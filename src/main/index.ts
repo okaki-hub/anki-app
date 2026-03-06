@@ -195,10 +195,18 @@ async function initUserDataFile(filename: string): Promise<void> {
   }
 }
 
-/** 問題・カテゴリ一覧を返す（バンドルリソースから読み取り専用） */
+/** 問題・カテゴリ一覧を返す（初回はリソースからuserDataにコピーして読み込む） */
 ipcMain.handle("data:getQuestions", async () => {
-  const raw = await fs.readFile(getResourceDataPath("questions.json"), "utf-8");
+  await initUserDataFile("questions.json");
+  const raw = await fs.readFile(getUserDataPath("questions.json"), "utf-8");
   return JSON.parse(raw);
+});
+
+/** 問題・カテゴリ一覧を保存する */
+ipcMain.handle("data:saveQuestions", async (_event, data: unknown) => {
+  const dest = getUserDataPath("questions.json");
+  await fs.mkdir(path.dirname(dest), { recursive: true });
+  await fs.writeFile(dest, JSON.stringify(data, null, 2));
 });
 
 /** 学習履歴一覧を返す（ユーザーデータから読み込み） */

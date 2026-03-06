@@ -17,6 +17,7 @@ declare global {
       saveHistory(entries: HistoryEntry[]): Promise<void>;
       getTasks(): Promise<Task[]>;
       saveTasks(tasks: Task[]): Promise<void>;
+      saveQuestions(data: { categories: Category[]; questions: Question[] }): Promise<void>;
     };
   }
 }
