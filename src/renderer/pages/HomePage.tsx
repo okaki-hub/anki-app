@@ -1,21 +1,24 @@
 import { useNavigate } from "react-router-dom";
 import { ProgressBar } from "../components/ProgressBar";
 import { useHistory } from "../hooks/useHistory";
+import { useQuestions } from "../hooks/useQuestions";
+import type { HistoryEntry } from "../data/history";
 
-// ダミーデータ（将来的にIPC経由で取得）
-const STATS = {
-  answered: 67,
-  total: 112,
-  accuracy: 78,
-  streak: 5,
-};
+const CATEGORY_COLORS = ["#34d399", "#fbbf24", "#a78bfa", "#f87171", "#22d3ee", "#fb923c"];
 
-const CATEGORY_PROGRESS = [
-  { name: "ファイル操作",   pct: 90, color: "#34d399" },
-  { name: "テキスト処理",   pct: 60, color: "#fbbf24" },
-  { name: "権限管理",       pct: 40, color: "#a78bfa" },
-  { name: "プロセス管理",   pct: 25, color: "#f87171" },
-];
+function calcStreak(history: HistoryEntry[]): number {
+  if (history.length === 0) return 0;
+  const uniqueDates = [...new Set(history.map((h) => h.date))].sort().reverse();
+  let streak = 1;
+  for (let i = 0; i < uniqueDates.length - 1; i++) {
+    const diff =
+      (new Date(uniqueDates[i]).getTime() - new Date(uniqueDates[i + 1]).getTime()) /
+      (1000 * 60 * 60 * 24);
+    if (diff === 1) streak++;
+    else break;
+  }
+  return streak;
+}
 
 function scoreBadgeClass(score: number) {
   if (score >= 80) return "bg-success/10 text-success";
@@ -25,9 +28,32 @@ function scoreBadgeClass(score: number) {
 
 export function HomePage() {
   const navigate = useNavigate();
-  const { history } = useHistory();
+  const { history, loading: historyLoading } = useHistory();
+  const { questions, loading: questionsLoading } = useQuestions();
+
   const recentHistory = history.slice(0, 3);
-  const overallPct = Math.round((STATS.answered / STATS.total) * 100);
+
+  const totalAnswered = history.reduce((sum, h) => sum + h.total, 0);
+  const totalCorrect  = history.reduce((sum, h) => sum + h.correct, 0);
+  const accuracy      = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
+  const streak        = calcStreak(history);
+  const remaining     = questions.filter((q) => q.fail_count > 0).length;
+
+  const overallPct = accuracy;
+
+  const categoryProgress = [...new Set(history.map((h) => h.category))].map((cat, i) => {
+    const catHistory = history.filter((h) => h.category === cat);
+    const catTotal   = catHistory.reduce((sum, h) => sum + h.total, 0);
+    const catCorrect = catHistory.reduce((sum, h) => sum + h.correct, 0);
+    const pct        = catTotal > 0 ? Math.round((catCorrect / catTotal) * 100) : 0;
+    return { name: cat, pct, color: CATEGORY_COLORS[i % CATEGORY_COLORS.length] };
+  });
+
+  if (historyLoading || questionsLoading) return (
+    <div className="flex items-center justify-center h-40 text-text-dim text-sm">
+      読み込み中...
+    </div>
+  );
 
   return (
     <div>
@@ -38,17 +64,17 @@ export function HomePage() {
         </h2>
         <p className="text-text-dim text-sm">
           今日も学習を続けましょう。現在の連続学習日数:{" "}
-          <strong className="text-warning">{STATS.streak}日</strong>
+          <strong className="text-warning">{streak}日</strong>
         </p>
       </div>
 
       {/* 統計カード（4つ） */}
       <div className="grid grid-cols-4 gap-4 mb-6">
         {[
-          { label: "総回答数",   value: STATS.answered,               color: "text-accent",   icon: "⌨" },
-          { label: "正答率",     value: `${STATS.accuracy}%`,         color: "text-success",  icon: "✓" },
-          { label: "連続日数",   value: `${STATS.streak}日`,          color: "text-warning",  icon: "★" },
-          { label: "残り問題",   value: STATS.total - STATS.answered, color: "text-[#a78bfa]", icon: "≡" },
+          { label: "総回答数",   value: totalAnswered,   color: "text-accent",    icon: "⌨" },
+          { label: "正答率",     value: `${accuracy}%`,  color: "text-success",   icon: "✓" },
+          { label: "連続日数",   value: `${streak}日`,   color: "text-warning",   icon: "★" },
+          { label: "残り問題",   value: remaining,        color: "text-[#a78bfa]", icon: "≡" },
         ].map((s) => (
           <div key={s.label} className="bg-app-card border border-app-border rounded-xl p-5">
             <div className="text-2xl mb-2 font-mono">{s.icon}</div>
@@ -73,7 +99,7 @@ export function HomePage() {
             <ProgressBar pct={overallPct} color="#22d3ee" />
           </div>
 
-          {CATEGORY_PROGRESS.map((c) => (
+          {categoryProgress.map((c) => (
             <div key={c.name} className="mb-3">
               <div className="flex justify-between text-xs mb-1.5 text-text-dim">
                 <span>{c.name}</span>

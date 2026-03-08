@@ -1,6 +1,9 @@
+import { useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useQuestions } from "../hooks/useQuestions";
+import { useHistory } from "../hooks/useHistory";
 import { ProgressBar } from "../components/ProgressBar";
+import type { HistoryEntry } from "../data/history";
 
 type AnswerResult = {
   questionId: number;
@@ -16,9 +19,41 @@ export function ResultPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const state = (location.state ?? {}) as LocationState;
-  const { questions, loading } = useQuestions();
+  const { questions, loading: questionsLoading } = useQuestions();
+  const { history, loading: historyLoading, saveHistory } = useHistory();
+  const savedRef = useRef(false);
 
-  if (loading) return (
+  // セッション結果を history.json に保存（1回だけ）
+  useEffect(() => {
+    if (savedRef.current || questionsLoading || historyLoading || !state.results) return;
+    savedRef.current = true;
+
+    const today = new Date().toISOString().split("T")[0];
+
+    // カテゴリ別に集計
+    const byCat: Record<string, { correct: number; total: number }> = {};
+    for (const r of state.results) {
+      const q = questions.find((q) => q.id === r.questionId);
+      if (!q) continue;
+      if (!byCat[q.category]) byCat[q.category] = { correct: 0, total: 0 };
+      byCat[q.category].total++;
+      if (r.correct) byCat[q.category].correct++;
+    }
+
+    const maxId = history.length > 0 ? Math.max(...history.map((h) => h.id)) : 0;
+    const newEntries: HistoryEntry[] = Object.entries(byCat).map(([cat, data], i) => ({
+      id: maxId + i + 1,
+      date: today,
+      category: cat,
+      correct: data.correct,
+      total: data.total,
+      score: Math.round((data.correct / data.total) * 100),
+    }));
+
+    saveHistory([...newEntries, ...history]);
+  }, [questionsLoading, historyLoading]);
+
+  if (questionsLoading || historyLoading) return (
     <div className="flex items-center justify-center h-40 text-text-dim text-sm">
       読み込み中...
     </div>

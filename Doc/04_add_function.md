@@ -132,3 +132,127 @@ Linux:   ~/.config/<appName>/data/questions.json
 ```
 
 問題を追加すると `questions` 配列に要素が追記され、対応するカテゴリの `count` が +1 される。
+
+`fail_count` フィールドは問題ごとの累計不正解回数を記録する（初期値 `0`）。
+
+---
+
+## 問題管理画面（一覧・編集・削除）
+
+### 問題管理の概要
+
+作成済み問題を一覧表示し、編集・削除ができる機能。
+
+| ルート | 機能 |
+| --- | --- |
+| `/questions` | 問題一覧（カテゴリフィルター付き） |
+| `/questions/:id/edit` | 問題編集フォーム |
+
+サイドバーの「問題管理」から `/questions` へ遷移する。`/questions/create`・`/questions/:id/edit` も同じサイドバー項目がアクティブになる（`startsWith` による判定）。
+
+### 問題一覧（QuestionListPage）
+
+- カテゴリ別フィルターボタンを表示（「すべて」＋各カテゴリ）
+- 表カラム: ID・カテゴリ・難易度・問題文（truncate）・操作
+- 削除はインライン確認UI（「削除しますか？」→ 削除 or 戻る）で誤操作を防止
+
+### 問題編集（QuestionEditPage）
+
+- 問題作成画面と同じフォーム構成。URL パラメーター `:id` で対象を特定し、初期値を設定する
+- 保存後は `/questions` へリダイレクト
+
+### useQuestions フックの変更点
+
+| 関数 | 説明 |
+| --- | --- |
+| `updateQuestion(q)` | 問題を上書き保存。カテゴリが変わった場合は旧カテゴリの `count` を −1、新カテゴリを +1 する |
+| `deleteQuestion(id)` | 問題を削除。対応カテゴリの `count` を −1 する |
+
+---
+
+## 失敗回数カウント（fail_count）
+
+### fail_count の概要
+
+練習中に不正解を入力した問題の累計回数をカウントし、`questions.json` に永続化する機能。
+
+### 動作
+
+- `PracticePage` で回答を判定後、不正解の場合に `useQuestions.incrementFailCount(id)` を呼び出す
+- `fail_count` をインクリメントした `questions` を `saveQuestions` でファイルに書き込む
+- 正解の場合は `fail_count` を変更しない
+
+### ホーム画面での利用
+
+ホーム画面の「残り問題」統計で `fail_count > 0` の問題数を表示する（一度でも失敗した問題 = まだ習得中の問題）。
+
+---
+
+## ホーム画面の統計（実データ連動）
+
+### ホーム画面統計の概要
+
+ホーム画面の統計カードおよびカテゴリ別進捗を、ハードコードのダミーデータから `history.json` / `questions.json` の実データに切り替えた。
+
+### 各統計の計算方法
+
+| 統計 | 計算式 | データソース |
+| --- | --- | --- |
+| 総回答数 | `Σ history[i].total` | `history.json` |
+| 正答率 | `Σ history[i].correct / Σ history[i].total × 100` | `history.json` |
+| 連続日数 | 直近の学習日付を降順ソートし、連続する日数をカウント | `history.json` |
+| 残り問題 | `questions.filter(q => q.fail_count > 0).length` | `questions.json` |
+
+### カテゴリ別進捗
+
+`history.json` に存在するカテゴリ別に正答率を算出してプログレスバーに表示する。
+
+```text
+カテゴリ正答率 = Σ(そのカテゴリの correct) / Σ(そのカテゴリの total) × 100
+```
+
+### 連続日数の計算ロジック
+
+```text
+1. history の日付を一意化して降順ソート
+2. 先頭日付（最も新しい日）から1つ前の日付との差を確認
+3. 差が1日ならストリーク +1 を続ける
+4. 差が1日でない時点でカウントを停止
+```
+
+---
+
+## 学習履歴の自動保存
+
+### 学習履歴保存の概要
+
+練習セッション完了時に、結果を `history.json` へ自動保存する機能。
+
+### 保存タイミング
+
+`ResultPage` が PracticePage からの回答データ（`location.state.results`）を受け取った場合に限り、コンポーネントマウント時に1回だけ保存する。直接 URL アクセスの場合は保存しない。
+
+### 保存データの生成
+
+1. 回答結果（`{ questionId, correct }` の配列）をカテゴリ別に集計
+2. カテゴリごとに `HistoryEntry` を生成して新規エントリとする
+
+```text
+HistoryEntry = {
+  id:       既存の max(id) + 連番
+  date:     実行日（YYYY-MM-DD）
+  category: 問題のカテゴリ名
+  correct:  そのカテゴリの正解数
+  total:    そのカテゴリの回答数
+  score:    correct / total × 100（整数）
+}
+```
+
+1. 新エントリを先頭に追加し、`saveHistory([...newEntries, ...history])` で保存
+
+### 変更ファイル一覧
+
+| ファイル | 変更内容 |
+| --- | --- |
+| `src/renderer/pages/ResultPage.tsx` | `useHistory` を追加し、`useEffect` + `useRef` で1回だけ履歴を保存 |
+| `src/renderer/pages/HomePage.tsx` | `useHistory` + `useQuestions` を使って実データから統計を計算 |
