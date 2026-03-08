@@ -9,6 +9,8 @@ import { TasksPage } from "./pages/TasksPage";
 import { ProfilePage } from "./pages/ProfilePage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { QuestionCreatePage } from "./pages/QuestionCreatePage";
+import { QuestionListPage } from "./pages/QuestionListPage";
+import { QuestionEditPage } from "./pages/QuestionEditPage";
 
 function App() {
   return (
@@ -23,7 +25,9 @@ function App() {
           <Route path="/tasks"            element={<TasksPage />} />
           <Route path="/profile"          element={<ProfilePage />} />
           <Route path="/settings"          element={<SettingsPage />} />
-          <Route path="/questions/create" element={<QuestionCreatePage />} />
+          <Route path="/questions"             element={<QuestionListPage />} />
+          <Route path="/questions/create"      element={<QuestionCreatePage />} />
+          <Route path="/questions/:id/edit"    element={<QuestionEditPage />} />
         </Route>
       </Routes>
     </BrowserRouter>
