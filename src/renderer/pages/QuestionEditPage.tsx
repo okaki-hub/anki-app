@@ -11,6 +11,7 @@ type FormState = {
   question: string;
   answer: string;
   hint: string;
+  explanation: string;
 };
 
 export function QuestionEditPage() {
@@ -28,11 +29,12 @@ export function QuestionEditPage() {
     const q = questions.find((x) => x.id === Number(id));
     if (!q) return;
     setForm({
-      category:   q.category,
-      difficulty: q.difficulty,
-      question:   q.question,
-      answer:     q.answer,
-      hint:       q.hint,
+      category:    q.category,
+      difficulty:  q.difficulty,
+      question:    q.question,
+      answer:      q.answer,
+      hint:        q.hint,
+      explanation: q.explanation,
     });
   }, [loading, questions, id]);
 
@@ -69,12 +71,13 @@ export function QuestionEditPage() {
     setSaving(true);
     try {
       const updated: Question = {
-        ...target,
+        ...target!,
         category:   form!.category,
         difficulty: form!.difficulty,
         question:   form!.question.trim(),
-        answer:     form!.answer.trim(),
-        hint:       form!.hint.trim(),
+        answer:      form!.answer.trim(),
+        hint:        form!.hint.trim(),
+        explanation: form!.explanation.trim(),
       };
       await updateQuestion(updated);
       navigate("/questions");
@@ -164,6 +167,17 @@ export function QuestionEditPage() {
             value={form.hint}
             onChange={(e) => set("hint", e.target.value)}
             className={inputClass}
+          />
+        </div>
+
+        {/* 解説 */}
+        <div>
+          <label className={labelClass}>解説</label>
+          <textarea
+            rows={3}
+            value={form.explanation}
+            onChange={(e) => set("explanation", e.target.value)}
+            className={`${inputClass} resize-none leading-relaxed`}
           />
         </div>
 

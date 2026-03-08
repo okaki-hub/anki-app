@@ -1,13 +1,13 @@
 import { useNavigate, useLocation } from "react-router-dom";
 
 const NAV_ITEMS = [
-  { id: "home",     path: "/",          icon: "⌂",  label: "ホーム" },
-  { id: "practice", path: "/practice",  icon: ">_", label: "コマンド学習" },
-  { id: "history",  path: "/history",   icon: "≡",  label: "学習履歴" },
-  { id: "tasks",    path: "/tasks",     icon: "☑",  label: "タスク管理" },
+  { id: "home", path: "/", icon: "⌂", label: "ホーム" },
+  { id: "practice", path: "/practice", icon: ">_", label: "コマンド学習" },
+  { id: "history", path: "/history", icon: "≡", label: "学習履歴" },
   { id: "questions", path: "/questions", icon: "✎", label: "問題管理" },
-  { id: "profile",   path: "/profile",  icon: "○", label: "プロフィール" },
-  { id: "settings",  path: "/settings", icon: "⚙", label: "設定" },
+  { id: "tasks", path: "/tasks", icon: "☑", label: "タスク管理" },
+  { id: "profile", path: "/profile", icon: "○", label: "プロフィール" },
+  { id: "settings", path: "/settings", icon: "⚙", label: "設定" },
 ] as const;
 
 export function Sidebar() {
@@ -54,7 +54,9 @@ export function Sidebar() {
       <div className="px-5 py-4 border-t border-app-border text-sm text-text-dim">
         <button
           className="flex items-center gap-2 hover:text-danger transition-colors duration-200"
-          onClick={() => {/* TODO: ログアウト処理 */}}
+          onClick={() => {
+            /* TODO: ログアウト処理 */
+          }}
         >
           <span>⏻</span>
           <span>ログアウト</span>

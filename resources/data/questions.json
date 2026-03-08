@@ -15,7 +15,8 @@
       "answer": "ls -la",
       "hint": "ls コマンドにオプションを付けます",
       "difficulty": "初級",
-      "fail_count": 0
+      "fail_count": 0,
+      "explanation": ""
     },
     {
       "id": 2,
@@ -24,7 +25,8 @@
       "answer": "find /var/log -name '*.log'",
       "hint": "find コマンドを使います",
       "difficulty": "中級",
-      "fail_count": 0
+      "fail_count": 0,
+      "explanation": ""
     },
     {
       "id": 3,
@@ -33,7 +35,8 @@
       "answer": "grep error sample.txt",
       "hint": "grep コマンドを使います",
       "difficulty": "初級",
-      "fail_count": 0
+      "fail_count": 0,
+      "explanation": ""
     }
   ]
 }
