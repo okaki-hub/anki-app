@@ -5,9 +5,9 @@ const NAV_ITEMS = [
   { id: "practice", path: "/practice",  icon: ">_", label: "コマンド学習" },
   { id: "history",  path: "/history",   icon: "≡",  label: "学習履歴" },
   { id: "tasks",    path: "/tasks",     icon: "☑",  label: "タスク管理" },
-  { id: "questions", path: "/questions/create", icon: "+", label: "問題作成" },
-  { id: "profile",   path: "/profile",         icon: "○", label: "プロフィール" },
-  { id: "settings",  path: "/settings",        icon: "⚙", label: "設定" },
+  { id: "questions", path: "/questions", icon: "✎", label: "問題管理" },
+  { id: "profile",   path: "/profile",  icon: "○", label: "プロフィール" },
+  { id: "settings",  path: "/settings", icon: "⚙", label: "設定" },
 ] as const;
 
 export function Sidebar() {
@@ -27,7 +27,10 @@ export function Sidebar() {
       {/* ナビゲーション */}
       <div className="flex-1 pt-3">
         {NAV_ITEMS.map((item) => {
-          const isActive = pathname === item.path;
+          const isActive =
+            item.path === "/"
+              ? pathname === "/"
+              : pathname === item.path || pathname.startsWith(item.path + "/");
           return (
             <button
               key={item.id}

@@ -7,6 +7,8 @@ type UseQuestionsResult = {
   loading: boolean;
   addQuestion: (q: Omit<Question, "id">) => Promise<void>;
   incrementFailCount: (id: number) => Promise<void>;
+  updateQuestion: (q: Question) => Promise<void>;
+  deleteQuestion: (id: number) => Promise<void>;
 };
 
 export function useQuestions(): UseQuestionsResult {
@@ -31,7 +33,7 @@ export function useQuestions(): UseQuestionsResult {
 
     // category の count を更新
     const updatedCategories = categories.map((cat) =>
-      cat.name === q.category ? { ...cat, count: cat.count + 1 } : cat
+      cat.name === q.category ? { ...cat, count: cat.count + 1 } : cat,
     );
 
     await window.electronAPI.saveQuestions({
@@ -44,11 +46,59 @@ export function useQuestions(): UseQuestionsResult {
 
   async function incrementFailCount(id: number): Promise<void> {
     const updatedQuestions = questions.map((q) =>
-      q.id === id ? { ...q, fail_count: q.fail_count + 1 } : q
+      q.id === id ? { ...q, fail_count: q.fail_count + 1 } : q,
     );
     await window.electronAPI.saveQuestions({ categories, questions: updatedQuestions });
     setQuestions(updatedQuestions);
   }
 
-  return { categories, questions, loading, addQuestion, incrementFailCount };
+  async function updateQuestion(q: Question): Promise<void> {
+    const updatedQuestions = questions.map((x) => (x.id === q.id ? q : x));
+
+    // カテゴリが変わった場合は count を付け替える
+    const original = questions.find((x) => x.id === q.id);
+    const updatedCategories =
+      original && original.category !== q.category
+        ? categories.map((cat) => {
+            if (cat.name === original.category)
+              return { ...cat, count: Math.max(0, cat.count - 1) };
+            if (cat.name === q.category) return { ...cat, count: cat.count + 1 };
+            return cat;
+          })
+        : categories;
+
+    await window.electronAPI.saveQuestions({
+      categories: updatedCategories,
+      questions: updatedQuestions,
+    });
+    setQuestions(updatedQuestions);
+    setCategories(updatedCategories);
+  }
+
+  async function deleteQuestion(id: number): Promise<void> {
+    const target = questions.find((x) => x.id === id);
+    const updatedQuestions = questions.filter((x) => x.id !== id);
+    const updatedCategories = target
+      ? categories.map((cat) =>
+          cat.name === target.category ? { ...cat, count: Math.max(0, cat.count - 1) } : cat,
+        )
+      : categories;
+
+    await window.electronAPI.saveQuestions({
+      categories: updatedCategories,
+      questions: updatedQuestions,
+    });
+    setQuestions(updatedQuestions);
+    setCategories(updatedCategories);
+  }
+
+  return {
+    categories,
+    questions,
+    loading,
+    addQuestion,
+    updateQuestion,
+    deleteQuestion,
+    incrementFailCount,
+  };
 }

@@ -208,7 +208,7 @@ export function QuestionCreatePage() {
           </button>
           <button
             type="button"
-            onClick={() => navigate("/practice/select")}
+            onClick={() => navigate("/questions")}
             className="px-6 py-2.5 rounded-lg border border-app-border text-text-dim text-sm hover:text-text transition-colors"
           >
             問題一覧へ

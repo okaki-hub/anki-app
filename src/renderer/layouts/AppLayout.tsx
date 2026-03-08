@@ -8,6 +8,7 @@ const PAGE_TITLES: Record<string, string> = {
   "/tasks":     "タスク管理",
   "/profile":          "プロフィール",
   "/settings":         "設定",
+  "/questions":        "問題管理",
   "/questions/create": "問題作成",
 };
 
@@ -16,7 +17,9 @@ const USER_INITIAL = "T";
 
 export function AppLayout() {
   const { pathname } = useLocation();
-  const title = PAGE_TITLES[pathname] ?? "LinuC Lab";
+  const title =
+    PAGE_TITLES[pathname] ??
+    (/^\/questions\/\d+\/edit$/.test(pathname) ? "問題編集" : "LinuC Lab");
 
   return (
     <div className="flex min-h-screen bg-app-bg text-text font-sans">
