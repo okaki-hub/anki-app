@@ -166,6 +166,14 @@ export function PracticePage() {
           {q.hint}
         </div>
       )}
+
+      {/* 解説（回答後のみ表示） */}
+      {judged && q.explanation && (
+        <div className="mt-4 p-4 rounded-lg border-l-4 border-accent bg-accent/5 text-sm">
+          <div className="text-xs font-semibold text-accent mb-1.5">解説</div>
+          <p className="text-text leading-relaxed">{q.explanation}</p>
+        </div>
+      )}
     </div>
   );
 }

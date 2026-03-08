@@ -9,6 +9,7 @@ type FormState = {
   question: string;
   answer: string;
   hint: string;
+  explanation: string;
 };
 
 const DIFFICULTIES: Difficulty[] = ["初級", "中級", "上級"];
@@ -19,6 +20,7 @@ const INITIAL_FORM: FormState = {
   question: "",
   answer: "",
   hint: "",
+  explanation: "",
 };
 
 export function QuestionCreatePage() {
@@ -67,6 +69,7 @@ export function QuestionCreatePage() {
         question: form.question.trim(),
         answer: form.answer.trim(),
         hint: form.hint.trim(),
+        explanation: form.explanation.trim(),
         fail_count: 0,
       });
       setSaved(true);
@@ -180,6 +183,18 @@ export function QuestionCreatePage() {
             onChange={(e) => set("hint", e.target.value)}
             placeholder="例: ls コマンドにオプションを付けます"
             className={inputClass}
+          />
+        </div>
+
+        {/* 解説 */}
+        <div>
+          <label className={labelClass}>解説</label>
+          <textarea
+            rows={3}
+            value={form.explanation}
+            onChange={(e) => set("explanation", e.target.value)}
+            placeholder="例: ls -la の -l は詳細表示、-a は隠しファイルを含めるオプションです"
+            className={`${inputClass} resize-none leading-relaxed`}
           />
         </div>
 
