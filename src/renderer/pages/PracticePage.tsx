@@ -11,7 +11,7 @@ type AnswerResult = {
 
 export function PracticePage() {
   const navigate = useNavigate();
-  const { questions, loading } = useQuestions();
+  const { questions, loading, incrementFailCount } = useQuestions();
   const [qIndex, setQIndex] = useState(0);
   const [input, setInput] = useState("");
   const [judged, setJudged] = useState(false);
@@ -43,6 +43,9 @@ export function PracticePage() {
       ...prev,
       { questionId: q.id, correct, userInput: input.trim() },
     ]);
+    if (!correct) {
+      incrementFailCount(q.id);
+    }
   };
 
   const handleNext = () => {
