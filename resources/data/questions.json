@@ -14,7 +14,8 @@
       "question": "カレントディレクトリのファイルを詳細表示（隠しファイル含む）するコマンドは？",
       "answer": "ls -la",
       "hint": "ls コマンドにオプションを付けます",
-      "difficulty": "初級"
+      "difficulty": "初級",
+      "fail_count": 0
     },
     {
       "id": 2,
@@ -22,7 +23,8 @@
       "question": "/var/log ディレクトリ内の .log ファイルを再帰的に検索するコマンドは？",
       "answer": "find /var/log -name '*.log'",
       "hint": "find コマンドを使います",
-      "difficulty": "中級"
+      "difficulty": "中級",
+      "fail_count": 0
     },
     {
       "id": 3,
@@ -30,7 +32,8 @@
       "question": "ファイル sample.txt から 'error' を含む行を抽出するコマンドは？",
       "answer": "grep error sample.txt",
       "hint": "grep コマンドを使います",
-      "difficulty": "初級"
+      "difficulty": "初級",
+      "fail_count": 0
     }
   ]
 }

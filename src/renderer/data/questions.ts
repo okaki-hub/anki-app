@@ -15,4 +15,5 @@ export type Question = {
   answer: string;
   hint: string;
   difficulty: Difficulty;
+  fail_count: number;
 };
