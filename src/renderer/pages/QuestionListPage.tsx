@@ -4,15 +4,21 @@ import { useQuestions } from "../hooks/useQuestions";
 
 export function QuestionListPage() {
   const navigate = useNavigate();
-  const { questions, loading, deleteQuestion } = useQuestions();
+  const { categories, questions, loading, deleteQuestion } = useQuestions();
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
 
   if (loading) return (
     <div className="flex items-center justify-center h-40 text-text-dim text-sm">
       読み込み中...
     </div>
   );
+
+  const filteredQuestions =
+    selectedCategory === "all"
+      ? questions
+      : questions.filter((q) => q.category === selectedCategory);
 
   async function handleDelete(id: number) {
     setDeleting(true);
@@ -27,10 +33,13 @@ export function QuestionListPage() {
   return (
     <div>
       {/* ヘッダー */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between mb-4">
         <div>
           <h2 className="text-2xl font-extrabold">問題管理</h2>
-          <p className="text-text-dim text-sm mt-1">全 {questions.length} 問</p>
+          <p className="text-text-dim text-sm mt-1">
+            {filteredQuestions.length} 問
+            {selectedCategory !== "all" && <span> / 全 {questions.length} 問</span>}
+          </p>
         </div>
         <button
           onClick={() => navigate("/questions/create")}
@@ -40,9 +49,43 @@ export function QuestionListPage() {
         </button>
       </div>
 
-      {questions.length === 0 ? (
+      {/* カテゴリフィルター */}
+      <div className="flex gap-2 mb-6 flex-wrap">
+        <button
+          onClick={() => setSelectedCategory("all")}
+          className={[
+            "px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors",
+            selectedCategory === "all"
+              ? "bg-accent text-app-bg"
+              : "bg-app-card border border-app-border text-text-dim hover:text-text",
+          ].join(" ")}
+        >
+          すべて（{questions.length}）
+        </button>
+        {categories.map((cat) => {
+          const count = questions.filter((q) => q.category === cat.name).length;
+          return (
+            <button
+              key={cat.id}
+              onClick={() => setSelectedCategory(cat.name)}
+              className={[
+                "px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors",
+                selectedCategory === cat.name
+                  ? "bg-accent text-app-bg"
+                  : "bg-app-card border border-app-border text-text-dim hover:text-text",
+              ].join(" ")}
+            >
+              {cat.icon} {cat.name}（{count}）
+            </button>
+          );
+        })}
+      </div>
+
+      {filteredQuestions.length === 0 ? (
         <div className="bg-app-card border border-app-border rounded-xl p-12 text-center text-text-dim text-sm">
-          問題がありません。「問題を追加」から作成してください。
+          {selectedCategory === "all"
+            ? "問題がありません。「問題を追加」から作成してください。"
+            : "このカテゴリに問題はありません。"}
         </div>
       ) : (
         <div className="bg-app-card border border-app-border rounded-xl overflow-hidden">
@@ -57,7 +100,7 @@ export function QuestionListPage() {
               </tr>
             </thead>
             <tbody>
-              {questions.map((q) => (
+              {filteredQuestions.map((q) => (
                 <tr
                   key={q.id}
                   className="border-b border-app-border/50 last:border-b-0 hover:bg-white/[0.02] transition-colors"
