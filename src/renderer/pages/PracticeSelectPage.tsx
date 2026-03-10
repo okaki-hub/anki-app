@@ -32,7 +32,7 @@ export function PracticeSelectPage() {
           return (
             <button
               key={cat.id}
-              onClick={() => navigate("/practice", { state: { categoryId: cat.id } })}
+              onClick={() => navigate("/practice", { state: { categoryId: cat.id, categoryName: cat.name } })}
               onMouseEnter={() => setHoveredId(cat.id)}
               onMouseLeave={() => setHoveredId(null)}
               className="bg-app-card rounded-xl p-6 text-left border transition-all duration-200"
