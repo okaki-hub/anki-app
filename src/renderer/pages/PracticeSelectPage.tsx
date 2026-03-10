@@ -11,7 +11,7 @@ const CATEGORY_PROGRESS: Record<number, number> = {
 export function PracticeSelectPage() {
   const navigate = useNavigate();
   const [hoveredId, setHoveredId] = useState<number | null>(null);
-  const { categories, loading } = useQuestions();
+  const { categories, questions, loading } = useQuestions();
 
   if (loading) return (
     <div className="flex items-center justify-center h-40 text-text-dim text-sm">
@@ -43,7 +43,7 @@ export function PracticeSelectPage() {
             >
               <div className="text-4xl mb-3">{cat.icon}</div>
               <div className="text-base font-bold mb-1">{cat.name}</div>
-              <div className="text-xs text-text-dim mb-4">{cat.count} 問</div>
+              <div className="text-xs text-text-dim mb-4">{questions.filter((q) => q.category === cat.name).length} 問</div>
               <ProgressBar pct={CATEGORY_PROGRESS[cat.id] ?? 0} color={cat.color} />
             </button>
           );
