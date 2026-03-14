@@ -118,7 +118,7 @@ export function HomePage() {
           </p>
 
           <button
-            onClick={() => navigate("/practice")}
+            onClick={() => navigate("/practice/mode")}
             className="w-full py-3.5 mb-3 rounded-lg bg-accent text-app-bg font-bold text-sm hover:bg-accent/90 transition-colors font-mono"
           >
             &gt;_ コマンド学習を始める

@@ -12,13 +12,18 @@ type AnswerResult = {
 export function PracticePage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const locationState = location.state as { categoryId?: number; categoryName?: string } | null;
+  const locationState = location.state as { categoryName?: string; mode?: string } | null;
   const categoryName = locationState?.categoryName ?? null;
+  const mode = locationState?.mode ?? "order";
 
   const { questions: allQuestions, loading, incrementFailCount } = useQuestions();
-  const questions = categoryName
-    ? allQuestions.filter((q) => q.category === categoryName)
-    : allQuestions;
+  const questions = (() => {
+    let q = categoryName
+      ? allQuestions.filter((x) => x.category === categoryName)
+      : [...allQuestions];
+    if (mode === "mistakes") q = [...q].sort((a, b) => b.fail_count - a.fail_count);
+    return q;
+  })();
   const [qIndex, setQIndex] = useState(0);
   const [input, setInput] = useState("");
   const [judged, setJudged] = useState(false);
