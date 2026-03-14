@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useLocation } from "react-router-dom";
 import type { Difficulty, Question } from "../data/questions";
 import { useQuestions } from "../hooks/useQuestions";
 
@@ -17,6 +17,8 @@ type FormState = {
 export function QuestionEditPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
+  const locationState = location.state as { returnTo?: string; returnState?: unknown } | null;
   const { categories, questions, loading, updateQuestion } = useQuestions();
 
   const [form, setForm] = useState<FormState | null>(null);
@@ -33,8 +35,8 @@ export function QuestionEditPage() {
       difficulty:  q.difficulty,
       question:    q.question,
       answer:      q.answer,
-      hint:        q.hint,
-      explanation: q.explanation,
+      hint:        q.hint ?? "",
+      explanation: q.explanation ?? "",
     });
   }, [loading, questions, id]);
 
@@ -80,7 +82,11 @@ export function QuestionEditPage() {
         explanation: form!.explanation.trim(),
       };
       await updateQuestion(updated);
-      navigate("/questions");
+      if (locationState?.returnTo) {
+        navigate(locationState.returnTo, { state: locationState.returnState });
+      } else {
+        navigate("/questions");
+      }
     } catch {
       setError("保存に失敗しました。もう一度お試しください。");
     } finally {
@@ -199,7 +205,11 @@ export function QuestionEditPage() {
           </button>
           <button
             type="button"
-            onClick={() => navigate("/questions")}
+            onClick={() =>
+              locationState?.returnTo
+                ? navigate(locationState.returnTo, { state: locationState.returnState })
+                : navigate("/questions")
+            }
             className="px-6 py-2.5 rounded-lg border border-app-border text-text-dim text-sm hover:text-text transition-colors"
           >
             キャンセル

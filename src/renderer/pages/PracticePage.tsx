@@ -12,7 +12,17 @@ type AnswerResult = {
 export function PracticePage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const locationState = location.state as { categoryName?: string; mode?: string } | null;
+  type PracticeState = {
+    categoryName?: string;
+    mode?: string;
+    returnQIndex?: number;
+    returnResults?: AnswerResult[];
+    returnJudged?: boolean;
+    returnIsCorrect?: boolean;
+    returnInput?: string;
+    returnShowHint?: boolean;
+  };
+  const locationState = location.state as PracticeState | null;
   const categoryName = locationState?.categoryName ?? null;
   const mode = locationState?.mode ?? "order";
 
@@ -24,12 +34,12 @@ export function PracticePage() {
     if (mode === "mistakes") q = [...q].sort((a, b) => b.fail_count - a.fail_count);
     return q;
   })();
-  const [qIndex, setQIndex] = useState(0);
-  const [input, setInput] = useState("");
-  const [judged, setJudged] = useState(false);
-  const [isCorrect, setIsCorrect] = useState(false);
-  const [showHint, setShowHint] = useState(false);
-  const [results, setResults] = useState<AnswerResult[]>([]);
+  const [qIndex, setQIndex] = useState(locationState?.returnQIndex ?? 0);
+  const [input, setInput] = useState(locationState?.returnInput ?? "");
+  const [judged, setJudged] = useState(locationState?.returnJudged ?? false);
+  const [isCorrect, setIsCorrect] = useState(locationState?.returnIsCorrect ?? false);
+  const [showHint, setShowHint] = useState(locationState?.returnShowHint ?? false);
+  const [results, setResults] = useState<AnswerResult[]>(locationState?.returnResults ?? []);
   const inputRef = useRef<HTMLInputElement>(null);
 
   // 問題切替時にinputにフォーカス
@@ -169,12 +179,36 @@ export function PracticePage() {
             </button>
           </>
         ) : (
-          <button
-            onClick={handleNext}
-            className="px-6 py-2.5 rounded-lg bg-accent text-app-bg font-bold text-sm hover:bg-accent/90 transition-colors font-mono"
-          >
-            {isLast ? "結果を見る →" : "次の問題 →"}
-          </button>
+          <>
+            <button
+              onClick={handleNext}
+              className="px-6 py-2.5 rounded-lg bg-accent text-app-bg font-bold text-sm hover:bg-accent/90 transition-colors font-mono"
+            >
+              {isLast ? "結果を見る →" : "次の問題 →"}
+            </button>
+            <button
+              onClick={() =>
+                navigate(`/questions/${q.id}/edit`, {
+                  state: {
+                    returnTo: "/practice",
+                    returnState: {
+                      categoryName,
+                      mode,
+                      returnQIndex: qIndex,
+                      returnResults: results,
+                      returnJudged: judged,
+                      returnIsCorrect: isCorrect,
+                      returnInput: input,
+                      returnShowHint: showHint,
+                    },
+                  },
+                })
+              }
+              className="px-4 py-2.5 rounded-lg border border-app-border text-text-dim text-sm hover:border-warning/50 hover:text-warning transition-colors"
+            >
+              この問題を編集
+            </button>
+          </>
         )}
       </div>
 
