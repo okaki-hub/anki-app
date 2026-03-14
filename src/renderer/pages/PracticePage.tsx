@@ -28,7 +28,7 @@ export function PracticePage() {
   const mode          = locationState?.mode ?? "order";
   const startFromId   = locationState?.startFromId ?? null;
 
-  const { questions: allQuestions, loading, incrementFailCount } = useQuestions();
+  const { questions: allQuestions, loading, incrementFailCount, incrementAnswerCount } = useQuestions();
   const questions = (() => {
     let q = categoryName
       ? allQuestions.filter((x) => x.category === categoryName)
@@ -77,6 +77,7 @@ export function PracticePage() {
       ...prev,
       { questionId: q.id, correct, userInput: input.trim() },
     ]);
+    incrementAnswerCount(q.id);
     if (!correct) {
       incrementFailCount(q.id);
     }

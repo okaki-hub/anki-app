@@ -97,6 +97,7 @@ export function QuestionListPage() {
                 <th className="text-left px-4 py-3 w-28">カテゴリ</th>
                 <th className="text-left px-4 py-3 w-16">難易度</th>
                 <th className="text-left px-4 py-3">問題文</th>
+                <th className="text-center px-4 py-3 w-20">回答数</th>
                 <th className="text-center px-4 py-3 w-20">ミス数</th>
                 <th className="text-right px-4 py-3 w-44">操作</th>
               </tr>
@@ -132,6 +133,10 @@ export function QuestionListPage() {
 
                   <td className="px-4 py-3 text-text max-w-0">
                     <p className="truncate">{q.question}</p>
+                  </td>
+
+                  <td className="px-4 py-3 text-center font-mono text-sm text-text-dim">
+                    {q.answer_count ?? 0}
                   </td>
 
                   <td className="px-4 py-3 text-center">
