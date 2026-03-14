@@ -71,6 +71,7 @@ export function QuestionCreatePage() {
         hint: form.hint.trim(),
         explanation: form.explanation.trim(),
         fail_count: 0,
+        answer_count: 0,
       });
       setSaved(true);
       setForm({ ...INITIAL_FORM, category: form.category, difficulty: form.difficulty });

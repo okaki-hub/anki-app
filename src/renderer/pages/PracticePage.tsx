@@ -12,19 +12,40 @@ type AnswerResult = {
 export function PracticePage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const locationState = location.state as { categoryId?: number; categoryName?: string } | null;
-  const categoryName = locationState?.categoryName ?? null;
+  type PracticeState = {
+    categoryName?: string;
+    mode?: string;
+    returnQIndex?: number;
+    returnResults?: AnswerResult[];
+    returnJudged?: boolean;
+    returnIsCorrect?: boolean;
+    returnInput?: string;
+    returnShowHint?: boolean;
+    startFromId?: number;
+  };
+  const locationState = location.state as PracticeState | null;
+  const categoryName  = locationState?.categoryName ?? null;
+  const mode          = locationState?.mode ?? "order";
+  const startFromId   = locationState?.startFromId ?? null;
 
-  const { questions: allQuestions, loading, incrementFailCount } = useQuestions();
-  const questions = categoryName
-    ? allQuestions.filter((q) => q.category === categoryName)
-    : allQuestions;
-  const [qIndex, setQIndex] = useState(0);
-  const [input, setInput] = useState("");
-  const [judged, setJudged] = useState(false);
-  const [isCorrect, setIsCorrect] = useState(false);
-  const [showHint, setShowHint] = useState(false);
-  const [results, setResults] = useState<AnswerResult[]>([]);
+  const { questions: allQuestions, loading, incrementFailCount, incrementAnswerCount } = useQuestions();
+  const questions = (() => {
+    let q = categoryName
+      ? allQuestions.filter((x) => x.category === categoryName)
+      : [...allQuestions];
+    if (mode === "mistakes") q = [...q].sort((a, b) => b.fail_count - a.fail_count);
+    if (startFromId) {
+      const idx = q.findIndex((x) => x.id === startFromId);
+      if (idx > 0) q = q.slice(idx);
+    }
+    return q;
+  })();
+  const [qIndex, setQIndex] = useState(locationState?.returnQIndex ?? 0);
+  const [input, setInput] = useState(locationState?.returnInput ?? "");
+  const [judged, setJudged] = useState(locationState?.returnJudged ?? false);
+  const [isCorrect, setIsCorrect] = useState(locationState?.returnIsCorrect ?? false);
+  const [showHint, setShowHint] = useState(locationState?.returnShowHint ?? false);
+  const [results, setResults] = useState<AnswerResult[]>(locationState?.returnResults ?? []);
   const inputRef = useRef<HTMLInputElement>(null);
 
   // 問題切替時にinputにフォーカス
@@ -56,6 +77,7 @@ export function PracticePage() {
       ...prev,
       { questionId: q.id, correct, userInput: input.trim() },
     ]);
+    incrementAnswerCount(q.id);
     if (!correct) {
       incrementFailCount(q.id);
     }
@@ -63,10 +85,29 @@ export function PracticePage() {
 
   const handleNext = () => {
     if (isLast) {
-      // 結果画面へ遷移（回答データをstateで渡す）
-      navigate("/practice/result", {
-        state: { results: [...results] },
-      });
+      navigate("/practice/result", { state: { results: [...results] } });
+    } else {
+      setQIndex((i) => i + 1);
+      setInput("");
+      setJudged(false);
+      setIsCorrect(false);
+      setShowHint(false);
+    }
+  };
+
+  const handlePrev = () => {
+    const prevQ = questions[qIndex - 1];
+    setResults((prev) => prev.filter((r) => r.questionId !== prevQ.id));
+    setQIndex((i) => i - 1);
+    setInput("");
+    setJudged(false);
+    setIsCorrect(false);
+    setShowHint(false);
+  };
+
+  const handleSkip = () => {
+    if (isLast) {
+      navigate("/practice/result", { state: { results: [...results] } });
     } else {
       setQIndex((i) => i + 1);
       setInput("");
@@ -149,6 +190,14 @@ export function PracticePage() {
       <div className="flex gap-3 items-center">
         {!judged ? (
           <>
+            {qIndex > 0 && (
+              <button
+                onClick={handlePrev}
+                className="px-4 py-2.5 rounded-lg border border-app-border text-text-dim text-sm hover:border-accent/50 hover:text-accent transition-colors"
+              >
+                ← 前の問題
+              </button>
+            )}
             <button
               onClick={handleSubmit}
               className="px-6 py-2.5 rounded-lg bg-accent text-app-bg font-bold text-sm hover:bg-accent/90 transition-colors font-mono"
@@ -162,14 +211,44 @@ export function PracticePage() {
             >
               ヒント
             </button>
+            <button
+              onClick={handleSkip}
+              className="px-4 py-2.5 rounded-lg border border-app-border text-text-dim text-sm hover:border-accent/50 hover:text-accent transition-colors"
+            >
+              スキップ →
+            </button>
           </>
         ) : (
-          <button
-            onClick={handleNext}
-            className="px-6 py-2.5 rounded-lg bg-accent text-app-bg font-bold text-sm hover:bg-accent/90 transition-colors font-mono"
-          >
-            {isLast ? "結果を見る →" : "次の問題 →"}
-          </button>
+          <>
+            <button
+              onClick={handleNext}
+              className="px-6 py-2.5 rounded-lg bg-accent text-app-bg font-bold text-sm hover:bg-accent/90 transition-colors font-mono"
+            >
+              {isLast ? "結果を見る →" : "次の問題 →"}
+            </button>
+            <button
+              onClick={() =>
+                navigate(`/questions/${q.id}/edit`, {
+                  state: {
+                    returnTo: "/practice",
+                    returnState: {
+                      categoryName,
+                      mode,
+                      returnQIndex: qIndex,
+                      returnResults: results,
+                      returnJudged: judged,
+                      returnIsCorrect: isCorrect,
+                      returnInput: input,
+                      returnShowHint: showHint,
+                    },
+                  },
+                })
+              }
+              className="px-4 py-2.5 rounded-lg border border-app-border text-text-dim text-sm hover:border-warning/50 hover:text-warning transition-colors"
+            >
+              この問題を編集
+            </button>
+          </>
         )}
       </div>
 

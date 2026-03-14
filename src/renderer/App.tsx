@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AppLayout } from "./layouts/AppLayout";
 import { HomePage } from "./pages/HomePage";
 import { PracticeSelectPage } from "./pages/PracticeSelectPage";
+import { PracticeModeSelectPage } from "./pages/PracticeModeSelectPage";
 import { PracticePage } from "./pages/PracticePage";
 import { ResultPage } from "./pages/ResultPage";
 import { HistoryPage } from "./pages/HistoryPage";
@@ -20,6 +21,7 @@ function App() {
           <Route path="/"                 element={<HomePage />} />
           <Route path="/practice"         element={<PracticePage />} />
           <Route path="/practice/select"  element={<PracticeSelectPage />} />
+          <Route path="/practice/mode"    element={<PracticeModeSelectPage />} />
           <Route path="/practice/result"  element={<ResultPage />} />
           <Route path="/history"          element={<HistoryPage />} />
           <Route path="/tasks"            element={<TasksPage />} />

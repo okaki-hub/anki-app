@@ -7,6 +7,7 @@ type UseQuestionsResult = {
   loading: boolean;
   addQuestion: (q: Omit<Question, "id">) => Promise<void>;
   incrementFailCount: (id: number) => Promise<void>;
+  incrementAnswerCount: (id: number) => Promise<void>;
   updateQuestion: (q: Question) => Promise<void>;
   deleteQuestion: (id: number) => Promise<void>;
 };
@@ -47,6 +48,14 @@ export function useQuestions(): UseQuestionsResult {
   async function incrementFailCount(id: number): Promise<void> {
     const updatedQuestions = questions.map((q) =>
       q.id === id ? { ...q, fail_count: q.fail_count + 1 } : q,
+    );
+    await window.electronAPI.saveQuestions({ categories, questions: updatedQuestions });
+    setQuestions(updatedQuestions);
+  }
+
+  async function incrementAnswerCount(id: number): Promise<void> {
+    const updatedQuestions = questions.map((q) =>
+      q.id === id ? { ...q, answer_count: (q.answer_count ?? 0) + 1 } : q,
     );
     await window.electronAPI.saveQuestions({ categories, questions: updatedQuestions });
     setQuestions(updatedQuestions);
@@ -100,5 +109,6 @@ export function useQuestions(): UseQuestionsResult {
     updateQuestion,
     deleteQuestion,
     incrementFailCount,
+    incrementAnswerCount,
   };
 }

@@ -17,6 +17,7 @@
       "hint": "ls コマンドにオプションを付けます",
       "difficulty": "初級",
       "fail_count": 0,
+      "answer_count": 0,
       "explanation": ""
     },
     {
@@ -27,6 +28,7 @@
       "hint": "find コマンドを使います",
       "difficulty": "中級",
       "fail_count": 0,
+      "answer_count": 0,
       "explanation": ""
     },
     {
@@ -37,6 +39,7 @@
       "hint": "grep コマンドを使います",
       "difficulty": "初級",
       "fail_count": 0,
+      "answer_count": 0,
       "explanation": ""
     }
   ]
