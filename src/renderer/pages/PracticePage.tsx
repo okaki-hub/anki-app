@@ -78,10 +78,29 @@ export function PracticePage() {
 
   const handleNext = () => {
     if (isLast) {
-      // 結果画面へ遷移（回答データをstateで渡す）
-      navigate("/practice/result", {
-        state: { results: [...results] },
-      });
+      navigate("/practice/result", { state: { results: [...results] } });
+    } else {
+      setQIndex((i) => i + 1);
+      setInput("");
+      setJudged(false);
+      setIsCorrect(false);
+      setShowHint(false);
+    }
+  };
+
+  const handlePrev = () => {
+    const prevQ = questions[qIndex - 1];
+    setResults((prev) => prev.filter((r) => r.questionId !== prevQ.id));
+    setQIndex((i) => i - 1);
+    setInput("");
+    setJudged(false);
+    setIsCorrect(false);
+    setShowHint(false);
+  };
+
+  const handleSkip = () => {
+    if (isLast) {
+      navigate("/practice/result", { state: { results: [...results] } });
     } else {
       setQIndex((i) => i + 1);
       setInput("");
@@ -164,6 +183,14 @@ export function PracticePage() {
       <div className="flex gap-3 items-center">
         {!judged ? (
           <>
+            {qIndex > 0 && (
+              <button
+                onClick={handlePrev}
+                className="px-4 py-2.5 rounded-lg border border-app-border text-text-dim text-sm hover:border-accent/50 hover:text-accent transition-colors"
+              >
+                ← 前の問題
+              </button>
+            )}
             <button
               onClick={handleSubmit}
               className="px-6 py-2.5 rounded-lg bg-accent text-app-bg font-bold text-sm hover:bg-accent/90 transition-colors font-mono"
@@ -176,6 +203,12 @@ export function PracticePage() {
               className="px-6 py-2.5 rounded-lg border border-app-border text-text-dim text-sm hover:border-warning/50 hover:text-warning transition-colors disabled:opacity-40"
             >
               ヒント
+            </button>
+            <button
+              onClick={handleSkip}
+              className="px-4 py-2.5 rounded-lg border border-app-border text-text-dim text-sm hover:border-accent/50 hover:text-accent transition-colors"
+            >
+              スキップ →
             </button>
           </>
         ) : (
