@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { ProgressBar } from "../components/ProgressBar";
 import { useQuestions } from "../hooks/useQuestions";
 
@@ -11,7 +11,14 @@ type AnswerResult = {
 
 export function PracticePage() {
   const navigate = useNavigate();
-  const { questions, loading, incrementFailCount } = useQuestions();
+  const location = useLocation();
+  const locationState = location.state as { categoryId?: number; categoryName?: string } | null;
+  const categoryName = locationState?.categoryName ?? null;
+
+  const { questions: allQuestions, loading, incrementFailCount } = useQuestions();
+  const questions = categoryName
+    ? allQuestions.filter((q) => q.category === categoryName)
+    : allQuestions;
   const [qIndex, setQIndex] = useState(0);
   const [input, setInput] = useState("");
   const [judged, setJudged] = useState(false);
@@ -28,6 +35,12 @@ export function PracticePage() {
   if (loading) return (
     <div className="flex items-center justify-center h-40 text-text-dim text-sm">
       読み込み中...
+    </div>
+  );
+
+  if (questions.length === 0) return (
+    <div className="flex items-center justify-center h-40 text-text-dim text-sm">
+      このカテゴリに問題がありません。
     </div>
   );
 
