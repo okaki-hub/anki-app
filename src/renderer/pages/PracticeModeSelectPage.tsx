@@ -23,13 +23,14 @@ const MODES: { id: Mode; title: string; desc: string; icon: string; color: strin
 export function PracticeModeSelectPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const locationState = location.state as { categoryName?: string } | null;
+  const locationState = location.state as { categoryName?: string; startFromId?: number } | null;
   const categoryName = locationState?.categoryName ?? null;
+  const startFromId  = locationState?.startFromId ?? null;
 
   const [hoveredId, setHoveredId] = useState<Mode | null>(null);
 
   function handleSelect(mode: Mode) {
-    navigate("/practice", { state: { mode, categoryName } });
+    navigate("/practice", { state: { mode, categoryName, startFromId } });
   }
 
   return (

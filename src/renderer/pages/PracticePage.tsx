@@ -21,10 +21,12 @@ export function PracticePage() {
     returnIsCorrect?: boolean;
     returnInput?: string;
     returnShowHint?: boolean;
+    startFromId?: number;
   };
   const locationState = location.state as PracticeState | null;
-  const categoryName = locationState?.categoryName ?? null;
-  const mode = locationState?.mode ?? "order";
+  const categoryName  = locationState?.categoryName ?? null;
+  const mode          = locationState?.mode ?? "order";
+  const startFromId   = locationState?.startFromId ?? null;
 
   const { questions: allQuestions, loading, incrementFailCount } = useQuestions();
   const questions = (() => {
@@ -32,6 +34,10 @@ export function PracticePage() {
       ? allQuestions.filter((x) => x.category === categoryName)
       : [...allQuestions];
     if (mode === "mistakes") q = [...q].sort((a, b) => b.fail_count - a.fail_count);
+    if (startFromId) {
+      const idx = q.findIndex((x) => x.id === startFromId);
+      if (idx > 0) q = q.slice(idx);
+    }
     return q;
   })();
   const [qIndex, setQIndex] = useState(locationState?.returnQIndex ?? 0);

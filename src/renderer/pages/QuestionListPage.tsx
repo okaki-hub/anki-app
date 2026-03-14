@@ -96,7 +96,7 @@ export function QuestionListPage() {
                 <th className="text-left px-4 py-3 w-28">カテゴリ</th>
                 <th className="text-left px-4 py-3 w-16">難易度</th>
                 <th className="text-left px-4 py-3">問題文</th>
-                <th className="text-right px-4 py-3 w-28">操作</th>
+                <th className="text-right px-4 py-3 w-44">操作</th>
               </tr>
             </thead>
             <tbody>
@@ -149,6 +149,20 @@ export function QuestionListPage() {
                       </div>
                     ) : (
                       <div className="flex items-center justify-end gap-2">
+                        <button
+                          onClick={() =>
+                            navigate("/practice", {
+                              state: {
+                                mode: "order",
+                                startFromId: q.id,
+                                categoryName: selectedCategory !== "all" ? selectedCategory : null,
+                              },
+                            })
+                          }
+                          className="px-3 py-1 rounded text-xs border border-app-border text-text-dim hover:text-success hover:border-success/50 transition-colors"
+                        >
+                          解く
+                        </button>
                         <button
                           onClick={() => navigate(`/questions/${q.id}/edit`)}
                           className="px-3 py-1 rounded text-xs border border-app-border text-text-dim hover:text-accent hover:border-accent/50 transition-colors"
