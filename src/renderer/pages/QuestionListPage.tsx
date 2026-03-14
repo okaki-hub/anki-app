@@ -9,11 +9,12 @@ export function QuestionListPage() {
   const [deleting, setDeleting] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
 
-  if (loading) return (
-    <div className="flex items-center justify-center h-40 text-text-dim text-sm">
-      読み込み中...
-    </div>
-  );
+  if (loading)
+    return (
+      <div className="flex items-center justify-center h-40 text-text-dim text-sm">
+        読み込み中...
+      </div>
+    );
 
   const filteredQuestions =
     selectedCategory === "all"
@@ -96,6 +97,7 @@ export function QuestionListPage() {
                 <th className="text-left px-4 py-3 w-28">カテゴリ</th>
                 <th className="text-left px-4 py-3 w-16">難易度</th>
                 <th className="text-left px-4 py-3">問題文</th>
+                <th className="text-center px-4 py-3 w-20">ミス数</th>
                 <th className="text-right px-4 py-3 w-44">操作</th>
               </tr>
             </thead>
@@ -114,18 +116,37 @@ export function QuestionListPage() {
                   </td>
 
                   <td className="px-4 py-3">
-                    <span className={[
-                      "inline-block px-2 py-0.5 rounded-full text-xs",
-                      q.difficulty === "初級" ? "bg-success/10 text-success" :
-                      q.difficulty === "中級" ? "bg-warning/10 text-warning" :
-                                                "bg-danger/10 text-danger",
-                    ].join(" ")}>
+                    <span
+                      className={[
+                        "inline-block px-2 py-0.5 rounded-full text-xs",
+                        q.difficulty === "初級"
+                          ? "bg-success/10 text-success"
+                          : q.difficulty === "中級"
+                            ? "bg-warning/10 text-warning"
+                            : "bg-danger/10 text-danger",
+                      ].join(" ")}
+                    >
                       {q.difficulty}
                     </span>
                   </td>
 
                   <td className="px-4 py-3 text-text max-w-0">
                     <p className="truncate">{q.question}</p>
+                  </td>
+
+                  <td className="px-4 py-3 text-center">
+                    <span
+                      className={[
+                        "inline-block px-2 py-0.5 rounded-full text-xs font-mono font-semibold",
+                        q.fail_count === 0
+                          ? "text-text-dim"
+                          : q.fail_count < 5
+                            ? "bg-warning/10 text-warning"
+                            : "bg-danger/10 text-danger",
+                      ].join(" ")}
+                    >
+                      {q.fail_count}
+                    </span>
                   </td>
 
                   <td className="px-4 py-3">
