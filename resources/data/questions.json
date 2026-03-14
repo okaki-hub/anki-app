@@ -5,7 +5,8 @@
     { "id": 3, "name": "権限管理",         "icon": "🔒", "count": 15, "color": "#fbbf24" },
     { "id": 4, "name": "プロセス管理",     "icon": "⚙️", "count": 18, "color": "#a78bfa" },
     { "id": 5, "name": "ネットワーク",     "icon": "🌐", "count": 12, "color": "#f472b6" },
-    { "id": 6, "name": "シェルスクリプト", "icon": "💻", "count": 22, "color": "#fb923c" }
+    { "id": 6, "name": "シェルスクリプト", "icon": "💻", "count": 22, "color": "#fb923c" },
+    { "id": 7, "name": "オープンソース",   "icon": "🐧", "count": 0,  "color": "#4ade80" }
   ],
   "questions": [
     {
