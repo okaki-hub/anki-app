@@ -15,18 +15,19 @@ export function PracticePage() {
   type PracticeState = {
     categoryName?: string;
     mode?: string;
-    returnQIndex?: number;
+    startFromId?: number;
+    returnQuestionId?: number;
     returnResults?: AnswerResult[];
     returnJudged?: boolean;
     returnIsCorrect?: boolean;
     returnInput?: string;
     returnShowHint?: boolean;
-    startFromId?: number;
   };
-  const locationState = location.state as PracticeState | null;
-  const categoryName  = locationState?.categoryName ?? null;
-  const mode          = locationState?.mode ?? "order";
-  const startFromId   = locationState?.startFromId ?? null;
+  const locationState    = location.state as PracticeState | null;
+  const categoryName     = locationState?.categoryName ?? null;
+  const mode             = locationState?.mode ?? "order";
+  const startFromId      = locationState?.startFromId ?? null;
+  const returnQuestionId = locationState?.returnQuestionId ?? null;
 
   const { questions: allQuestions, loading, recordAnswer } = useQuestions();
   const questions = (() => {
@@ -40,13 +41,22 @@ export function PracticePage() {
     }
     return q;
   })();
-  const [qIndex, setQIndex] = useState(locationState?.returnQIndex ?? 0);
+  const [qIndex, setQIndex] = useState(0);
   const [input, setInput] = useState(locationState?.returnInput ?? "");
   const [judged, setJudged] = useState(locationState?.returnJudged ?? false);
   const [isCorrect, setIsCorrect] = useState(locationState?.returnIsCorrect ?? false);
   const [showHint, setShowHint] = useState(locationState?.returnShowHint ?? false);
   const [results, setResults] = useState<AnswerResult[]>(locationState?.returnResults ?? []);
+  const indexRestored = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // 編集から戻った際に問題IDで正しいindexを復元
+  useEffect(() => {
+    if (loading || !returnQuestionId || indexRestored.current) return;
+    const idx = questions.findIndex((x) => x.id === returnQuestionId);
+    if (idx >= 0) setQIndex(idx);
+    indexRestored.current = true;
+  }, [loading]);
 
   // 問題切替時にinputにフォーカス
   useEffect(() => {
@@ -231,7 +241,8 @@ export function PracticePage() {
                     returnState: {
                       categoryName,
                       mode,
-                      returnQIndex: qIndex,
+                      startFromId,
+                      returnQuestionId: q.id,
                       returnResults: results,
                       returnJudged: judged,
                       returnIsCorrect: isCorrect,
