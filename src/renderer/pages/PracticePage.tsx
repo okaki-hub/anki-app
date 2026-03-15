@@ -30,7 +30,24 @@ export function PracticePage() {
   const returnQuestionId = locationState?.returnQuestionId ?? null;
 
   const { questions: allQuestions, loading, recordAnswer } = useQuestions();
-  const questions = (() => {
+
+  // セッション開始時に問題リストを固定する（recordAnswer による再ソートを防ぐ）
+  const [sessionQuestions, setSessionQuestions] = useState<typeof allQuestions>([]);
+  const sessionInitialized = useRef(false);
+
+  const [qIndex, setQIndex] = useState(0);
+  const [input, setInput] = useState(locationState?.returnInput ?? "");
+  const [judged, setJudged] = useState(locationState?.returnJudged ?? false);
+  const [isCorrect, setIsCorrect] = useState(locationState?.returnIsCorrect ?? false);
+  const [showHint, setShowHint] = useState(locationState?.returnShowHint ?? false);
+  const [results, setResults] = useState<AnswerResult[]>(locationState?.returnResults ?? []);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // ロード完了時に一度だけ問題リストを確定し、編集復帰時はIDから index を復元
+  useEffect(() => {
+    if (loading || sessionInitialized.current) return;
+    sessionInitialized.current = true;
+
     let q = categoryName
       ? allQuestions.filter((x) => x.category === categoryName)
       : [...allQuestions];
@@ -39,23 +56,13 @@ export function PracticePage() {
       const idx = q.findIndex((x) => x.id === startFromId);
       if (idx > 0) q = q.slice(idx);
     }
-    return q;
-  })();
-  const [qIndex, setQIndex] = useState(0);
-  const [input, setInput] = useState(locationState?.returnInput ?? "");
-  const [judged, setJudged] = useState(locationState?.returnJudged ?? false);
-  const [isCorrect, setIsCorrect] = useState(locationState?.returnIsCorrect ?? false);
-  const [showHint, setShowHint] = useState(locationState?.returnShowHint ?? false);
-  const [results, setResults] = useState<AnswerResult[]>(locationState?.returnResults ?? []);
-  const indexRestored = useRef(false);
-  const inputRef = useRef<HTMLInputElement>(null);
 
-  // 編集から戻った際に問題IDで正しいindexを復元
-  useEffect(() => {
-    if (loading || !returnQuestionId || indexRestored.current) return;
-    const idx = questions.findIndex((x) => x.id === returnQuestionId);
-    if (idx >= 0) setQIndex(idx);
-    indexRestored.current = true;
+    if (returnQuestionId) {
+      const idx = q.findIndex((x) => x.id === returnQuestionId);
+      if (idx >= 0) setQIndex(idx);
+    }
+
+    setSessionQuestions(q);
   }, [loading]);
 
   // 問題切替時にinputにフォーカス
@@ -63,20 +70,14 @@ export function PracticePage() {
     inputRef.current?.focus();
   }, [qIndex]);
 
-  if (loading) return (
+  if (loading || sessionQuestions.length === 0) return (
     <div className="flex items-center justify-center h-40 text-text-dim text-sm">
       読み込み中...
     </div>
   );
 
-  if (questions.length === 0) return (
-    <div className="flex items-center justify-center h-40 text-text-dim text-sm">
-      このカテゴリに問題がありません。
-    </div>
-  );
-
-  const q = questions[qIndex];
-  const isLast = qIndex === questions.length - 1;
+  const q = sessionQuestions[qIndex];
+  const isLast = qIndex === sessionQuestions.length - 1;
 
   const handleSubmit = () => {
     if (!input.trim() || judged) return;
@@ -103,7 +104,7 @@ export function PracticePage() {
   };
 
   const handlePrev = () => {
-    const prevQ = questions[qIndex - 1];
+    const prevQ = sessionQuestions[qIndex - 1];
     setResults((prev) => prev.filter((r) => r.questionId !== prevQ.id));
     setQIndex((i) => i - 1);
     setInput("");
@@ -137,13 +138,13 @@ export function PracticePage() {
           </span>
         </div>
         <span className="text-sm text-text-dim">
-          問題 <strong className="text-text">{qIndex + 1}</strong> / {questions.length}
+          問題 <strong className="text-text">{qIndex + 1}</strong> / {sessionQuestions.length}
         </span>
       </div>
 
       {/* 進捗バー */}
       <div className="mb-6">
-        <ProgressBar pct={((qIndex + 1) / questions.length) * 100} />
+        <ProgressBar pct={((qIndex + 1) / sessionQuestions.length) * 100} />
       </div>
 
       {/* 問題文 */}
