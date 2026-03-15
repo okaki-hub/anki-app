@@ -28,7 +28,7 @@ export function PracticePage() {
   const mode          = locationState?.mode ?? "order";
   const startFromId   = locationState?.startFromId ?? null;
 
-  const { questions: allQuestions, loading, incrementFailCount, incrementAnswerCount } = useQuestions();
+  const { questions: allQuestions, loading, recordAnswer } = useQuestions();
   const questions = (() => {
     let q = categoryName
       ? allQuestions.filter((x) => x.category === categoryName)
@@ -77,10 +77,7 @@ export function PracticePage() {
       ...prev,
       { questionId: q.id, correct, userInput: input.trim() },
     ]);
-    incrementAnswerCount(q.id);
-    if (!correct) {
-      incrementFailCount(q.id);
-    }
+    recordAnswer(q.id, correct);
   };
 
   const handleNext = () => {
@@ -142,7 +139,7 @@ export function PracticePage() {
       {/* 問題文 */}
       <div className="bg-app-card border-l-4 border-accent border-y border-r border-app-border rounded-xl p-6 mb-6">
         <div className="text-xs text-text-dim mb-3">問題</div>
-        <p className="text-base font-semibold leading-relaxed">{q.question}</p>
+        <p className="text-base font-semibold leading-relaxed whitespace-pre-wrap">{q.question}</p>
       </div>
 
       {/* ターミナル入力エリア */}
