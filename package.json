@@ -21,6 +21,7 @@
     "build:renderer": "vite build",
     "dist": "npm run build && electron-builder",
     "dist:win": "npm run build && electron-builder --win",
+    "dist:mac": "npm run build && electron-builder --mac",
     "dist:linux": "npm run build && electron-builder --linux",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -76,6 +77,13 @@
       "dist/**/*",
       "package.json"
     ],
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "icon": "resources/icon.png",
+      "category": "public.app-category.education"
+    },
     "win": {
       "target": [
         "nsis"
