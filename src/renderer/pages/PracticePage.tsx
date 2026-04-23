@@ -13,7 +13,7 @@ export function PracticePage() {
   const navigate = useNavigate();
   const location = useLocation();
   type PracticeState = {
-    categoryName?: string;
+    categoryId?: number;
     mode?: string;
     returnQIndex?: number;
     returnResults?: AnswerResult[];
@@ -24,14 +24,14 @@ export function PracticePage() {
     startFromId?: number;
   };
   const locationState = location.state as PracticeState | null;
-  const categoryName  = locationState?.categoryName ?? null;
+  const categoryId  = locationState?.categoryId ?? null;
   const mode          = locationState?.mode ?? "order";
   const startFromId   = locationState?.startFromId ?? null;
 
   const { questions: allQuestions, loading, incrementFailCount, incrementAnswerCount } = useQuestions();
   const questions = (() => {
-    let q = categoryName
-      ? allQuestions.filter((x) => x.category === categoryName)
+    let q = categoryId
+      ? allQuestions.filter((x) => x.category === categoryId)
       : [...allQuestions];
     if (mode === "mistakes") q = [...q].sort((a, b) => b.fail_count - a.fail_count);
     if (startFromId) {
@@ -232,7 +232,7 @@ export function PracticePage() {
                   state: {
                     returnTo: "/practice",
                     returnState: {
-                      categoryName,
+                      categoryId,
                       mode,
                       returnQIndex: qIndex,
                       returnResults: results,

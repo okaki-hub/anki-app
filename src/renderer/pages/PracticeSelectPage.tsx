@@ -10,8 +10,13 @@ const CATEGORY_PROGRESS: Record<number, number> = {
 
 export function PracticeSelectPage() {
   const navigate = useNavigate();
+  const [selectedGroup, setSelectedGroup] = useState<number | null>(null);
   const [hoveredId, setHoveredId] = useState<number | null>(null);
   const { categories, questions, loading } = useQuestions();
+  const parentCategories = categories.filter((cat) => cat.parentId === null);
+  const childCategories = selectedGroup === null
+    ? categories.filter((cat) => cat.parentId !== null)
+    : categories.filter((cat) => cat.parentId === selectedGroup);
 
   if (loading) return (
     <div className="flex items-center justify-center h-40 text-text-dim text-sm">
@@ -21,13 +26,26 @@ export function PracticeSelectPage() {
 
   return (
     <div>
-      <h2 className="text-2xl font-extrabold mb-2">問題カテゴリ選択</h2>
+      <div className="flex items-center gap-4 mb-6">
+        <h2 className="text-2xl font-extrabold">試験内容選択</h2>
+        <select
+          value={selectedGroup ?? ""}
+          onChange={(e) => setSelectedGroup(e.target.value ? Number(e.target.value) : null)}
+          className="bg-app-card border border-[#1e293b] text-sm rounded-lg px-3 py-2 text-white focus:outline-none focus:border-accent"
+        >
+          <option value="">すべて</option>
+          {parentCategories.map((pcat) => (
+            <option key={pcat.id} value={pcat.id}>{pcat.icon} {pcat.name}</option>
+          ))}
+        </select>
+      </div>
+
       <p className="text-text-dim text-sm mb-7">
         学習したいカテゴリを選択してください
       </p>
 
       <div className="grid grid-cols-3 gap-4">
-        {categories.map((cat) => {
+        {childCategories.map((cat) => {
           const isHovered = hoveredId === cat.id;
           return (
             <button
@@ -43,7 +61,7 @@ export function PracticeSelectPage() {
             >
               <div className="text-4xl mb-3">{cat.icon}</div>
               <div className="text-base font-bold mb-1">{cat.name}</div>
-              <div className="text-xs text-text-dim mb-4">{questions.filter((q) => q.category === cat.name).length} 問</div>
+              <div className="text-xs text-text-dim mb-4">{questions.filter((q) => q.category === cat.id).length} 問</div>
               <ProgressBar pct={CATEGORY_PROGRESS[cat.id] ?? 0} color={cat.color} />
             </button>
           );

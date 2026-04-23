@@ -34,7 +34,7 @@ export function useQuestions(): UseQuestionsResult {
 
     // category の count を更新
     const updatedCategories = categories.map((cat) =>
-      cat.name === q.category ? { ...cat, count: cat.count + 1 } : cat,
+      cat.id === q.category ? { ...cat, count: cat.count + 1 } : cat,
     );
 
     await window.electronAPI.saveQuestions({
@@ -69,9 +69,9 @@ export function useQuestions(): UseQuestionsResult {
     const updatedCategories =
       original && original.category !== q.category
         ? categories.map((cat) => {
-            if (cat.name === original.category)
+            if (cat.id === original.category)
               return { ...cat, count: Math.max(0, cat.count - 1) };
-            if (cat.name === q.category) return { ...cat, count: cat.count + 1 };
+            if (cat.id === q.category) return { ...cat, count: cat.count + 1 };
             return cat;
           })
         : categories;
@@ -89,7 +89,7 @@ export function useQuestions(): UseQuestionsResult {
     const updatedQuestions = questions.filter((x) => x.id !== id);
     const updatedCategories = target
       ? categories.map((cat) =>
-          cat.name === target.category ? { ...cat, count: Math.max(0, cat.count - 1) } : cat,
+          cat.id === target.category ? { ...cat, count: Math.max(0, cat.count - 1) } : cat,
         )
       : categories;
 

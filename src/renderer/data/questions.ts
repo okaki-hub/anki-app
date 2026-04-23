@@ -2,6 +2,7 @@ export type Difficulty = "初級" | "中級" | "上級";
 
 export type Category = {
   id: number;
+  parentId: number | null;
   name: string;
   icon: string;
   count: number;
@@ -10,7 +11,7 @@ export type Category = {
 
 export type Question = {
   id: number;
-  category: string;
+  category: number;
   question: string;
   answer: string;
   hint: string;
