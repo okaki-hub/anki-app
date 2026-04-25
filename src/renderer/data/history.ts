@@ -1,7 +1,7 @@
 export type HistoryEntry = {
   id: number;
   date: string;
-  category: string;
+  category: number;
   correct: number;
   total: number;
   score: number;

@@ -32,11 +32,16 @@ export function useQuestions(): UseQuestionsResult {
     const newQuestion: Question = { id: nextId, ...q };
     const updatedQuestions = [...questions, newQuestion];
 
+    
     // category の count を更新
-    const updatedCategories = categories.map((cat) =>
-      cat.id === q.category ? { ...cat, count: cat.count + 1 } : cat,
-    );
+    const childCat = categories.find((cat) => cat.id === q.category);
 
+    const updatedCategories = categories.map((cat) => {
+      if (cat.id === q.category) return { ...cat, count: cat.count + 1 };
+      if (childCat && cat.id === childCat.parentId) return { ...cat, count: cat.count + 1 };
+      return cat;
+  });
+    
     await window.electronAPI.saveQuestions({
       categories: updatedCategories,
       questions: updatedQuestions,

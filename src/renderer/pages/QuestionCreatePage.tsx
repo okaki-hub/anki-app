@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import type { Difficulty } from "../data/questions";
 import { useQuestions } from "../hooks/useQuestions";
 
 type FormState = {
-  category: string;
+  parentCategory: number;
+  category: number;
   difficulty: Difficulty;
   question: string;
   answer: string;
@@ -15,7 +16,8 @@ type FormState = {
 const DIFFICULTIES: Difficulty[] = ["初級", "中級", "上級"];
 
 const INITIAL_FORM: FormState = {
-  category: "",
+  parentCategory: NaN,
+  category: NaN,
   difficulty: "初級",
   question: "",
   answer: "",
@@ -32,6 +34,18 @@ export function QuestionCreatePage() {
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState("");
 
+  useEffect(() => {
+    if (categories.length === 0 || !isNaN(form.parentCategory)) return;
+    const firstParent = categories.find((cat) => cat.parentId === null);
+    if (!firstParent) return;
+    const firstChild = categories.find((cat) => cat.parentId === firstParent.id);
+    setForm((prev) => ({
+      ...prev,
+      parentCategory: firstParent.id,
+      category: firstChild?.id ?? NaN,
+    }));
+  }, [categories]);
+
   if (loading)
     return (
       <div className="flex items-center justify-center h-40 text-text-dim text-sm">
@@ -46,7 +60,8 @@ export function QuestionCreatePage() {
   }
 
   function validate(): string {
-    if (!form.category) return "カテゴリを選択してください";
+    if (isNaN(form.parentCategory)) return "親カテゴリを選択してください";
+    if (isNaN(form.category)) return "カテゴリを選択してください";
     if (!form.question.trim()) return "問題文を入力してください";
     if (!form.answer.trim()) return "解答を入力してください";
     // if (!form.hint.trim())     return "ヒントを入力してください";
@@ -74,7 +89,7 @@ export function QuestionCreatePage() {
         answer_count: 0,
       });
       setSaved(true);
-      setForm({ ...INITIAL_FORM, category: form.category, difficulty: form.difficulty });
+      setForm({ ...INITIAL_FORM, parentCategory: form.parentCategory, category: form.category, difficulty: form.difficulty });
     } catch {
       setError("保存に失敗しました。もう一度お試しください。");
     } finally {
@@ -97,8 +112,36 @@ export function QuestionCreatePage() {
         onSubmit={handleSubmit}
         className="bg-app-card border border-app-border rounded-xl p-6 flex flex-col gap-5"
       >
-        {/* カテゴリ・難易度（2列） */}
-        <div className="grid grid-cols-2 gap-4">
+        {/* 親カテゴリ・カテゴリ・難易度（3列） */}
+        <div className="grid grid-cols-3 gap-4">
+          <div>
+            <label className={labelClass}>
+              親カテゴリ <span className="text-danger">*</span>
+            </label>
+            <div className="relative">
+              <select
+                value={form.parentCategory}
+                onChange={(e) => set("parentCategory", Number(e.target.value))}
+                className={selectClass}
+              >
+                <option value="" disabled>
+                  選択してください
+                </option>
+                {categories
+                  .filter((cat) => cat.parentId === null)
+                  .map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.icon} {cat.name}
+                    </option>
+                  ))
+                }
+              </select>
+              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-text-dim text-xs">
+                ▼
+              </span>
+            </div>
+          </div>
+
           <div>
             <label className={labelClass}>
               カテゴリ <span className="text-danger">*</span>
@@ -106,17 +149,19 @@ export function QuestionCreatePage() {
             <div className="relative">
               <select
                 value={form.category}
-                onChange={(e) => set("category", e.target.value)}
+                onChange={(e) => set("category", Number(e.target.value))}
                 className={selectClass}
               >
                 <option value="" disabled>
                   選択してください
                 </option>
-                {categories.map((cat) => (
-                  <option key={cat.id} value={cat.name}>
-                    {cat.icon} {cat.name}
-                  </option>
-                ))}
+                {categories
+                  .filter((cat) => cat.parentId === form.parentCategory)
+                  .map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.icon} {cat.name}
+                    </option>
+                  ))}
               </select>
               <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-text-dim text-xs">
                 ▼

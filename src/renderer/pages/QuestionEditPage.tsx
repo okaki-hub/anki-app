@@ -6,7 +6,7 @@ import { useQuestions } from "../hooks/useQuestions";
 const DIFFICULTIES: Difficulty[] = ["初級", "中級", "上級"];
 
 type FormState = {
-  category: string;
+  category: number;
   difficulty: Difficulty;
   question: string;
   answer: string;
@@ -114,12 +114,12 @@ export function QuestionEditPage() {
             <div className="relative">
               <select
                 value={form.category}
-                onChange={(e) => set("category", e.target.value)}
+                onChange={(e) => set("category", Number(e.target.value))}
                 className={selectClass}
               >
                 <option value="" disabled>選択してください</option>
                 {categories.map((cat) => (
-                  <option key={cat.id} value={cat.name}>{cat.icon} {cat.name}</option>
+                  <option key={cat.id} value={cat.id}>{cat.icon} {cat.name}</option>
                 ))}
               </select>
               <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-text-dim text-xs">▼</span>
