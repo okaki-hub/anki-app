@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import { useQuestions } from "../hooks/useQuestions";
 
 type Mode = "order" | "mistakes";
 
@@ -23,28 +24,31 @@ const MODES: { id: Mode; title: string; desc: string; icon: string; color: strin
 export function PracticeModeSelectPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const locationState = location.state as { categoryName?: string; startFromId?: number } | null;
-  const categoryName = locationState?.categoryName ?? null;
+  const categories= useQuestions().categories;
+  const locationState = location.state as { categoryId?: number; startFromId?: number } | null;
+  const categoryId = locationState?.categoryId ?? null;
   const startFromId  = locationState?.startFromId ?? null;
-
+  const categoryIcon = categories.find((cat) => cat.id === categoryId)?.icon ?? "📋";
+  const categoryName = categories.find((cat) => cat.id === categoryId)?.name ?? "全てのカテゴリ";
+  const title = `${categoryIcon} ${categoryName}`;
   const [hoveredId, setHoveredId] = useState<Mode | null>(null);
 
   function handleSelect(mode: Mode) {
-    navigate("/practice", { state: { mode, categoryName, startFromId } });
+    navigate("/practice", { state: { mode, categoryId, startFromId } });
   }
 
   return (
     <div>
-      <h2 className="text-2xl font-extrabold mb-2">出題形式を選択</h2>
-      <p className="text-text-dim text-sm mb-7">
-        {categoryName && (
-          <span className="mr-2 inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-accent/10 text-accent">
-            {categoryName}
+      <h2 className="text-2xl font-extrabold">出題形式選択</h2>
+      <br />
+      <p className="text-xl font-extrabold mb-4">
+        {categoryId && (
+          <span className="rounded-full font-semibold text-accent">
+            {title}
           </span>
         )}
-        学習したい出題形式を選択してください
       </p>
-
+       学習したい出題形式を選択してください
       <div className="grid grid-cols-2 gap-4 max-w-xl">
         {MODES.map((mode) => {
           const isHovered = hoveredId === mode.id;

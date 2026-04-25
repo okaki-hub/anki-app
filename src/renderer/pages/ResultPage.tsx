@@ -19,7 +19,7 @@ export function ResultPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const state = (location.state ?? {}) as LocationState;
-  const { questions, loading: questionsLoading } = useQuestions();
+  const { categories, questions, loading: questionsLoading } = useQuestions();
   const { history, loading: historyLoading, saveHistory } = useHistory();
   const savedRef = useRef(false);
 
@@ -35,8 +35,9 @@ export function ResultPage() {
     for (const r of state.results) {
       const q = questions.find((q) => q.id === r.questionId);
       if (!q) continue;
-      if (!byCat[q.category]) byCat[q.category] = { correct: 0, total: 0 };
-      byCat[q.category].total++;
+      const catName = categories.find((cat) => cat.id === q.category)?.name ?? q.category.toString();
+      if (!byCat[catName]) byCat[catName] = { correct: 0, total: 0 };
+      byCat[catName].total++;
       if (r.correct) byCat[q.category].correct++;
     }
 

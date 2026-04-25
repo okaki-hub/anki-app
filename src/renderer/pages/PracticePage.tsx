@@ -28,7 +28,7 @@ export function PracticePage() {
   const mode          = locationState?.mode ?? "order";
   const startFromId   = locationState?.startFromId ?? null;
 
-  const { questions: allQuestions, loading, incrementFailCount, incrementAnswerCount } = useQuestions();
+  const { categories, questions: allQuestions, loading, incrementFailCount, incrementAnswerCount } = useQuestions();
   const questions = (() => {
     let q = categoryId
       ? allQuestions.filter((x) => x.category === categoryId)
@@ -67,6 +67,9 @@ export function PracticePage() {
 
   const q = questions[qIndex];
   const isLast = qIndex === questions.length - 1;
+  const cateogryName = categories.find((cat) => cat.id === q.category)?.name ?? "全てのカテゴリ";
+  const categoryIcon = categories.find((cat) => cat.id === q.category)?.icon ?? "📋";
+  const title = `${categoryIcon} ${cateogryName}`;
 
   const handleSubmit = () => {
     if (!input.trim() || judged) return;
@@ -123,7 +126,7 @@ export function PracticePage() {
       <div className="flex justify-between items-center mb-6">
         <div className="flex gap-2">
           <span className="inline-block px-3 py-0.5 rounded-full text-xs font-semibold bg-accent/10 text-accent">
-            {q.category}
+            {title}
           </span>
           <span className="inline-block px-3 py-0.5 rounded-full text-xs font-semibold bg-warning/10 text-warning">
             {q.difficulty}

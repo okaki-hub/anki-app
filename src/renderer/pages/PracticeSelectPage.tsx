@@ -40,9 +40,9 @@ export function PracticeSelectPage() {
         </select>
       </div>
 
-      <p className="text-text-dim text-sm mb-7">
+      <h3 className="text-1xl font-extrabold">
         学習したいカテゴリを選択してください
-      </p>
+      </h3>
 
       <div className="grid grid-cols-3 gap-4">
         {childCategories.map((cat) => {
@@ -50,7 +50,7 @@ export function PracticeSelectPage() {
           return (
             <button
               key={cat.id}
-              onClick={() => navigate("/practice/mode", { state: { categoryName: cat.name } })}
+              onClick={() => navigate("/practice/mode", { state: { categoryId: cat.id } })}
               onMouseEnter={() => setHoveredId(cat.id)}
               onMouseLeave={() => setHoveredId(null)}
               className="bg-app-card rounded-xl p-6 text-left border transition-all duration-200"

@@ -92,10 +92,13 @@ export function useQuestions(): UseQuestionsResult {
   async function deleteQuestion(id: number): Promise<void> {
     const target = questions.find((x) => x.id === id);
     const updatedQuestions = questions.filter((x) => x.id !== id);
+    const childCat = target ? categories.find((cat) => cat.id === target.category) : null;
     const updatedCategories = target
-      ? categories.map((cat) =>
-          cat.id === target.category ? { ...cat, count: Math.max(0, cat.count - 1) } : cat,
-        )
+      ? categories.map((cat) => {
+        if(cat.id === target.category) return { ...cat, count: Math.max(0, cat.count - 1) };
+        if(childCat && cat.id === childCat.parentId) return { ...cat, count: Math.max(0, cat.count - 1) };
+        return cat;
+      })
       : categories;
 
     await window.electronAPI.saveQuestions({
