@@ -7,7 +7,9 @@ export function QuestionListPage() {
   const { categories, questions, loading, deleteQuestion } = useQuestions();
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [selectedParentCategory, setParentSelectedCategory] = useState<number | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
+  const parentCategories = categories.filter((cat) => cat.parentId === null);
 
   if (loading)
     return (
@@ -17,7 +19,7 @@ export function QuestionListPage() {
     );
 
   const filteredQuestions =
-    selectedCategory === "all"
+    selectedCategory === null
       ? questions
       : questions.filter((q) => q.category === selectedCategory);
 
@@ -39,7 +41,7 @@ export function QuestionListPage() {
           <h2 className="text-2xl font-extrabold">問題管理</h2>
           <p className="text-text-dim text-sm mt-1">
             {filteredQuestions.length} 問
-            {selectedCategory !== "all" && <span> / 全 {questions.length} 問</span>}
+            {selectedCategory !== null && <span> / 全 {questions.length} 問</span>}
           </p>
         </div>
         <button
@@ -53,38 +55,66 @@ export function QuestionListPage() {
       {/* カテゴリフィルター */}
       <div className="flex gap-2 mb-6 flex-wrap">
         <button
-          onClick={() => setSelectedCategory("all")}
+          onClick={() => {
+            setParentSelectedCategory(null);
+            setSelectedCategory(null);
+          }}
           className={[
             "px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors",
-            selectedCategory === "all"
+            selectedParentCategory === null
               ? "bg-accent text-app-bg"
               : "bg-app-card border border-app-border text-text-dim hover:text-text",
           ].join(" ")}
         >
           すべて（{questions.length}）
         </button>
-        {categories.map((cat) => {
-          const count = questions.filter((q) => q.category === cat.name).length;
+        {parentCategories.map((cat) => {
           return (
             <button
               key={cat.id}
-              onClick={() => setSelectedCategory(cat.name)}
+              onClick={() => {
+                setParentSelectedCategory(cat.id);
+                setSelectedCategory(null);
+              }}
               className={[
                 "px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors",
-                selectedCategory === cat.name
+                selectedParentCategory === cat.id
                   ? "bg-accent text-app-bg"
                   : "bg-app-card border border-app-border text-text-dim hover:text-text",
               ].join(" ")}
             >
-              {cat.icon} {cat.name}（{count}）
+              {cat.icon} {cat.name}（{cat.count}）
             </button>
           );
         })}
       </div>
+      <div className="flex gap-2 mb-6 flex-wrap">
+        {categories
+          .filter(
+            (cat) => selectedParentCategory === null || selectedParentCategory === cat.parentId,
+          )
+          .filter((cat) => cat.parentId !== null)
+          .map((cat) => {
+            return (
+              <button
+                key={cat.id}
+                onClick={() => setSelectedCategory(cat.id)}
+                className={[
+                  "px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors",
+                  selectedCategory === cat.id
+                    ? "bg-accent text-app-bg"
+                    : "bg-app-card border border-app-border text-text-dim hover:text-text",
+                ].join(" ")}
+              >
+                {cat.icon} {cat.name}（{cat.count}）
+              </button>
+            );
+          })}
+      </div>
 
       {filteredQuestions.length === 0 ? (
         <div className="bg-app-card border border-app-border rounded-xl p-12 text-center text-text-dim text-sm">
-          {selectedCategory === "all"
+          {selectedCategory === null
             ? "問題がありません。「問題を追加」から作成してください。"
             : "このカテゴリに問題はありません。"}
         </div>
@@ -94,7 +124,7 @@ export function QuestionListPage() {
             <thead>
               <tr className="border-b border-app-border text-text-dim text-xs">
                 <th className="text-left px-4 py-3 w-12">ID</th>
-                <th className="text-left px-4 py-3 w-28">カテゴリ</th>
+                <th className="text-left px-4 py-3 w-28">カテゴリID</th>
                 <th className="text-left px-4 py-3 w-16">難易度</th>
                 <th className="text-left px-4 py-3">問題文</th>
                 <th className="text-center px-4 py-3 w-20">回答数</th>
@@ -181,7 +211,7 @@ export function QuestionListPage() {
                               state: {
                                 mode: "order",
                                 startFromId: q.id,
-                                categoryName: selectedCategory !== "all" ? selectedCategory : null,
+                                categoryId: selectedCategory !== null ? selectedCategory : null,
                               },
                             })
                           }
