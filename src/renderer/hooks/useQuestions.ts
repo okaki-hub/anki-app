@@ -32,7 +32,6 @@ export function useQuestions(): UseQuestionsResult {
     const newQuestion: Question = { id: nextId, ...q };
     const updatedQuestions = [...questions, newQuestion];
 
-    
     // category の count を更新
     const childCat = categories.find((cat) => cat.id === q.category);
 
@@ -40,8 +39,8 @@ export function useQuestions(): UseQuestionsResult {
       if (cat.id === q.category) return { ...cat, count: cat.count + 1 };
       if (childCat && cat.id === childCat.parentId) return { ...cat, count: cat.count + 1 };
       return cat;
-  });
-    
+    });
+
     await window.electronAPI.saveQuestions({
       categories: updatedCategories,
       questions: updatedQuestions,
@@ -68,15 +67,18 @@ export function useQuestions(): UseQuestionsResult {
 
   async function updateQuestion(q: Question): Promise<void> {
     const updatedQuestions = questions.map((x) => (x.id === q.id ? q : x));
-
+    const updatedCat = categories.find((cat) => q.category === cat.id);
     // カテゴリが変わった場合は count を付け替える
     const original = questions.find((x) => x.id === q.id);
+    const originalCat = categories.find((cat) => original?.category === cat.id);
     const updatedCategories =
       original && original.category !== q.category
         ? categories.map((cat) => {
-            if (cat.id === original.category)
+            if (cat.id === original.category) return { ...cat, count: Math.max(0, cat.count - 1) };
+            if (cat.id === originalCat?.parentId)
               return { ...cat, count: Math.max(0, cat.count - 1) };
             if (cat.id === q.category) return { ...cat, count: cat.count + 1 };
+            if (cat.id === updatedCat?.parentId) return { ...cat, count: cat.count + 1 };
             return cat;
           })
         : categories;
@@ -95,10 +97,11 @@ export function useQuestions(): UseQuestionsResult {
     const childCat = target ? categories.find((cat) => cat.id === target.category) : null;
     const updatedCategories = target
       ? categories.map((cat) => {
-        if(cat.id === target.category) return { ...cat, count: Math.max(0, cat.count - 1) };
-        if(childCat && cat.id === childCat.parentId) return { ...cat, count: Math.max(0, cat.count - 1) };
-        return cat;
-      })
+          if (cat.id === target.category) return { ...cat, count: Math.max(0, cat.count - 1) };
+          if (childCat && cat.id === childCat.parentId)
+            return { ...cat, count: Math.max(0, cat.count - 1) };
+          return cat;
+        })
       : categories;
 
     await window.electronAPI.saveQuestions({

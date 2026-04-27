@@ -6,6 +6,7 @@ import { useQuestions } from "../hooks/useQuestions";
 const DIFFICULTIES: Difficulty[] = ["初級", "中級", "上級"];
 
 type FormState = {
+  parentCategory: number | null;
   category: number;
   difficulty: Difficulty;
   question: string;
@@ -29,56 +30,66 @@ export function QuestionEditPage() {
   useEffect(() => {
     if (loading) return;
     const q = questions.find((x) => x.id === Number(id));
+    const cat = categories.find((c) => q?.category === c.id);
+    const pcat = categories.find((c) => cat?.parentId === c.id)?.id ?? null;
+
     if (!q) return;
     setForm({
-      category:    q.category,
-      difficulty:  q.difficulty,
-      question:    q.question,
-      answer:      q.answer,
-      hint:        q.hint ?? "",
+      parentCategory: pcat,
+      category: q.category,
+      difficulty: q.difficulty,
+      question: q.question,
+      answer: q.answer,
+      hint: q.hint ?? "",
       explanation: q.explanation ?? "",
     });
   }, [loading, questions, id]);
 
-  if (loading) return (
-    <div className="flex items-center justify-center h-40 text-text-dim text-sm">
-      読み込み中...
-    </div>
-  );
+  if (loading)
+    return (
+      <div className="flex items-center justify-center h-40 text-text-dim text-sm">
+        読み込み中...
+      </div>
+    );
 
   const target = questions.find((x) => x.id === Number(id));
-  if (!target || !form) return (
-    <div className="flex items-center justify-center h-40 text-text-dim text-sm">
-      問題が見つかりません。
-    </div>
-  );
+  if (!target || !form)
+    return (
+      <div className="flex items-center justify-center h-40 text-text-dim text-sm">
+        問題が見つかりません。
+      </div>
+    );
 
   function set<K extends keyof FormState>(key: K, value: FormState[K]) {
-    setForm((prev) => prev ? { ...prev, [key]: value } : prev);
+    setForm((prev) => (prev ? { ...prev, [key]: value } : prev));
     setError("");
   }
 
   function validate(): string {
-    if (!form!.category)         return "カテゴリを選択してください";
-    if (!form!.question.trim())  return "問題文を入力してください";
-    if (!form!.answer.trim())    return "解答を入力してください";
+    if (!form!.parentCategory) return "親カテゴリを選択してください";
+    if (!form!.category) return "カテゴリを選択してください";
+    if (!form!.question.trim()) return "問題文を入力してください";
+    if (!form!.answer.trim()) return "解答を入力してください";
     return "";
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const err = validate();
-    if (err) { setError(err); return; }
+    if (err) {
+      setError(err);
+      return;
+    }
 
     setSaving(true);
     try {
       const updated: Question = {
         ...target!,
-        category:   form!.category,
+        category: form!.category,
         difficulty: form!.difficulty,
-        question:   form!.question.trim(),
-        answer:      form!.answer.trim(),
-        hint:        form!.hint.trim(),
+        question: form!.question.trim(),
+        answer: form!.answer.trim(),
+        hint: form!.hint.trim(),
         explanation: form!.explanation.trim(),
       };
       await updateQuestion(updated);
@@ -105,29 +116,69 @@ export function QuestionEditPage() {
       <h2 className="text-2xl font-extrabold mb-2">問題編集</h2>
       <p className="text-text-dim text-sm mb-7">ID: {target.id}</p>
 
-      <form onSubmit={handleSubmit} className="bg-app-card border border-app-border rounded-xl p-6 flex flex-col gap-5">
-
-        {/* カテゴリ・難易度 */}
-        <div className="grid grid-cols-2 gap-4">
+      <form
+        onSubmit={handleSubmit}
+        className="bg-app-card border border-app-border rounded-xl p-6 flex flex-col gap-5"
+      >
+        {/* 親カテゴリ・カテゴリ・難易度 */}
+        <div className="grid grid-cols-3 gap-4">
           <div>
-            <label className={labelClass}>カテゴリ <span className="text-danger">*</span></label>
+            <label className={labelClass}>
+              親カテゴリ <span className="text-danger">*</span>
+            </label>
+            <div className="relative">
+              <select
+                value={form.parentCategory ? form.parentCategory : NaN}
+                onChange={(e) => set("parentCategory", Number(e.target.value))}
+                className={selectClass}
+              >
+                <option value="" disabled>
+                  選択してください
+                </option>
+                {categories
+                  .filter((cat) => cat.parentId === null)
+                  .map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.icon} {cat.name}
+                    </option>
+                  ))}
+              </select>
+              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-text-dim text-xs">
+                ▼
+              </span>
+            </div>
+          </div>
+          <div>
+            <label className={labelClass}>
+              カテゴリ <span className="text-danger">*</span>
+            </label>
             <div className="relative">
               <select
                 value={form.category}
                 onChange={(e) => set("category", Number(e.target.value))}
                 className={selectClass}
               >
-                <option value="" disabled>選択してください</option>
-                {categories.map((cat) => (
-                  <option key={cat.id} value={cat.id}>{cat.icon} {cat.name}</option>
-                ))}
+                <option value="" disabled>
+                  選択してください
+                </option>
+                {categories
+                  .filter((cat) => cat.parentId === form.parentCategory)
+                  .map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.icon} {cat.name}
+                    </option>
+                  ))}
               </select>
-              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-text-dim text-xs">▼</span>
+              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-text-dim text-xs">
+                ▼
+              </span>
             </div>
           </div>
 
           <div>
-            <label className={labelClass}>難易度 <span className="text-danger">*</span></label>
+            <label className={labelClass}>
+              難易度 <span className="text-danger">*</span>
+            </label>
             <div className="relative">
               <select
                 value={form.difficulty}
@@ -135,17 +186,23 @@ export function QuestionEditPage() {
                 className={selectClass}
               >
                 {DIFFICULTIES.map((d) => (
-                  <option key={d} value={d}>{d}</option>
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
                 ))}
               </select>
-              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-text-dim text-xs">▼</span>
+              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-text-dim text-xs">
+                ▼
+              </span>
             </div>
           </div>
         </div>
 
         {/* 問題文 */}
         <div>
-          <label className={labelClass}>問題文 <span className="text-danger">*</span></label>
+          <label className={labelClass}>
+            問題文 <span className="text-danger">*</span>
+          </label>
           <textarea
             rows={3}
             value={form.question}
@@ -156,7 +213,9 @@ export function QuestionEditPage() {
 
         {/* 解答 */}
         <div>
-          <label className={labelClass}>解答（コマンド） <span className="text-danger">*</span></label>
+          <label className={labelClass}>
+            解答（コマンド） <span className="text-danger">*</span>
+          </label>
           <input
             type="text"
             value={form.answer}
