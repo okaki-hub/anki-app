@@ -24,15 +24,29 @@ export function PracticePage() {
     returnShowHint?: boolean;
   };
   const locationState = location.state as PracticeState | null;
-  const categoryId  = locationState?.categoryId ?? null;
-  const mode          = locationState?.mode ?? "order";
-  const startFromId   = locationState?.startFromId ?? null;
+  const categoryId = locationState?.categoryId ?? null;
+  const mode = locationState?.mode ?? "order";
+  const startFromId = locationState?.startFromId ?? null;
+  const returnQuestionId = locationState?.returnQuestionId ?? null;
 
-  const { categories, questions: allQuestions, loading, incrementFailCount, incrementAnswerCount } = useQuestions();
-  const questions = (() => {
-    let q = categoryId
-      ? allQuestions.filter((x) => x.category === categoryId)
-      : [...allQuestions];
+  const { categories, questions: allQuestions, loading, recordAnswer } = useQuestions();
+  // セッション開始時に問題リストを固定する（recordAnswer による再ソートを防ぐ）
+  const [sessionQuestions, setSessionQuestions] = useState<typeof allQuestions>([]);
+  const sessionInitialized = useRef(false);
+  const [qIndex, setQIndex] = useState(0);
+  const [input, setInput] = useState(locationState?.returnInput ?? "");
+  const [judged, setJudged] = useState(locationState?.returnJudged ?? false);
+  const [isCorrect, setIsCorrect] = useState(locationState?.returnIsCorrect ?? false);
+  const [showHint, setShowHint] = useState(locationState?.returnShowHint ?? false);
+  const [results, setResults] = useState<AnswerResult[]>(locationState?.returnResults ?? []);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // ロード完了時に一度だけ問題リストを確定し、編集復帰時はIDから index を復元
+  useEffect(() => {
+    if (loading || sessionInitialized.current) return;
+    sessionInitialized.current = true;
+
+    let q = categoryId ? allQuestions.filter((x) => x.category === categoryId) : [...allQuestions];
     if (mode === "mistakes") q = [...q].sort((a, b) => b.fail_count - a.fail_count);
     if (startFromId) {
       const idx = q.findIndex((x) => x.id === startFromId);
@@ -46,26 +60,27 @@ export function PracticePage() {
 
     setSessionQuestions(q);
   }, [loading]);
-
   // 問題切替時にinputにフォーカス
   useEffect(() => {
     inputRef.current?.focus();
   }, [qIndex]);
 
-  if (loading || sessionQuestions.length === 0) return (
-    <div className="flex items-center justify-center h-40 text-text-dim text-sm">
-      読み込み中...
-    </div>
-  );
+  if (loading)
+    return (
+      <div className="flex items-center justify-center h-40 text-text-dim text-sm">
+        読み込み中...
+      </div>
+    );
 
-  if (questions.length === 0) return (
-    <div className="flex items-center justify-center h-40 text-text-dim text-sm">
-      このカテゴリに問題がありません。
-    </div>
-  );
+  if (sessionQuestions.length === 0)
+    return (
+      <div className="flex items-center justify-center h-40 text-text-dim text-sm">
+        このカテゴリに問題がありません。
+      </div>
+    );
 
-  const q = questions[qIndex];
-  const isLast = qIndex === questions.length - 1;
+  const q = sessionQuestions[qIndex];
+  const isLast = qIndex === sessionQuestions.length - 1;
   const cateogryName = categories.find((cat) => cat.id === q.category)?.name ?? "全てのカテゴリ";
   const categoryIcon = categories.find((cat) => cat.id === q.category)?.icon ?? "📋";
   const title = `${categoryIcon} ${cateogryName}`;
@@ -75,10 +90,7 @@ export function PracticePage() {
     const correct = input.trim() === q.answer;
     setIsCorrect(correct);
     setJudged(true);
-    setResults((prev) => [
-      ...prev,
-      { questionId: q.id, correct, userInput: input.trim() },
-    ]);
+    setResults((prev) => [...prev, { questionId: q.id, correct, userInput: input.trim() }]);
     recordAnswer(q.id, correct);
   };
 
@@ -176,8 +188,7 @@ export function PracticePage() {
               <div>
                 <p className="text-danger text-sm mb-2">✗ 不正解</p>
                 <p className="text-text-dim text-xs">
-                  正解:{" "}
-                  <code className="text-accent">{q.answer}</code>
+                  正解: <code className="text-accent">{q.answer}</code>
                 </p>
               </div>
             )}
