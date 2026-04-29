@@ -13,7 +13,7 @@ export function PracticePage() {
   const navigate = useNavigate();
   const location = useLocation();
   type PracticeState = {
-    categoryName?: string;
+    categoryId?: number;
     mode?: string;
     startFromId?: number;
     returnQuestionId?: number;
@@ -23,33 +23,15 @@ export function PracticePage() {
     returnInput?: string;
     returnShowHint?: boolean;
   };
-  const locationState    = location.state as PracticeState | null;
-  const categoryName     = locationState?.categoryName ?? null;
-  const mode             = locationState?.mode ?? "order";
-  const startFromId      = locationState?.startFromId ?? null;
-  const returnQuestionId = locationState?.returnQuestionId ?? null;
+  const locationState = location.state as PracticeState | null;
+  const categoryId  = locationState?.categoryId ?? null;
+  const mode          = locationState?.mode ?? "order";
+  const startFromId   = locationState?.startFromId ?? null;
 
-  const { questions: allQuestions, loading, recordAnswer } = useQuestions();
-
-  // セッション開始時に問題リストを固定する（recordAnswer による再ソートを防ぐ）
-  const [sessionQuestions, setSessionQuestions] = useState<typeof allQuestions>([]);
-  const sessionInitialized = useRef(false);
-
-  const [qIndex, setQIndex] = useState(0);
-  const [input, setInput] = useState(locationState?.returnInput ?? "");
-  const [judged, setJudged] = useState(locationState?.returnJudged ?? false);
-  const [isCorrect, setIsCorrect] = useState(locationState?.returnIsCorrect ?? false);
-  const [showHint, setShowHint] = useState(locationState?.returnShowHint ?? false);
-  const [results, setResults] = useState<AnswerResult[]>(locationState?.returnResults ?? []);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  // ロード完了時に一度だけ問題リストを確定し、編集復帰時はIDから index を復元
-  useEffect(() => {
-    if (loading || sessionInitialized.current) return;
-    sessionInitialized.current = true;
-
-    let q = categoryName
-      ? allQuestions.filter((x) => x.category === categoryName)
+  const { categories, questions: allQuestions, loading, incrementFailCount, incrementAnswerCount } = useQuestions();
+  const questions = (() => {
+    let q = categoryId
+      ? allQuestions.filter((x) => x.category === categoryId)
       : [...allQuestions];
     if (mode === "mistakes") q = [...q].sort((a, b) => b.fail_count - a.fail_count);
     if (startFromId) {
@@ -76,8 +58,17 @@ export function PracticePage() {
     </div>
   );
 
-  const q = sessionQuestions[qIndex];
-  const isLast = qIndex === sessionQuestions.length - 1;
+  if (questions.length === 0) return (
+    <div className="flex items-center justify-center h-40 text-text-dim text-sm">
+      このカテゴリに問題がありません。
+    </div>
+  );
+
+  const q = questions[qIndex];
+  const isLast = qIndex === questions.length - 1;
+  const cateogryName = categories.find((cat) => cat.id === q.category)?.name ?? "全てのカテゴリ";
+  const categoryIcon = categories.find((cat) => cat.id === q.category)?.icon ?? "📋";
+  const title = `${categoryIcon} ${cateogryName}`;
 
   const handleSubmit = () => {
     if (!input.trim() || judged) return;
@@ -131,7 +122,7 @@ export function PracticePage() {
       <div className="flex justify-between items-center mb-6">
         <div className="flex gap-2">
           <span className="inline-block px-3 py-0.5 rounded-full text-xs font-semibold bg-accent/10 text-accent">
-            {q.category}
+            {title}
           </span>
           <span className="inline-block px-3 py-0.5 rounded-full text-xs font-semibold bg-warning/10 text-warning">
             {q.difficulty}
@@ -240,7 +231,7 @@ export function PracticePage() {
                   state: {
                     returnTo: "/practice",
                     returnState: {
-                      categoryName,
+                      categoryId,
                       mode,
                       startFromId,
                       returnQuestionId: q.id,
