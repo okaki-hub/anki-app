@@ -156,46 +156,95 @@ export function PracticePage() {
         <p className="text-base font-semibold leading-relaxed whitespace-pre-wrap">{q.question}</p>
       </div>
 
-      {/* ターミナル入力エリア */}
-      <div className="bg-black rounded-xl p-5 border border-app-border font-mono text-sm mb-5">
-        {/* 回答済みの行 */}
-        {judged && (
-          <div className="mb-3">
-            <span className="text-success">user@linuc-lab:~$</span>{" "}
-            <span className={isCorrect ? "text-success" : "text-danger"}>{input}</span>
-          </div>
-        )}
+      {q.type === "選択式" && (
+        <div className="bg-black rounded-xl p-5 border border-app-border font-mono text-sm mb-5">
+          {/* 選択エリア */}
+          {/* 回答済みの行 */}
+          {judged && (
+            <div className="mb-3">
+              <span className="text-success">user@linuc-lab:~$</span>{" "}
+              <span className={isCorrect ? "text-success" : "text-danger"}>{input}</span>
+            </div>
+          )}
 
-        {/* 入力行 */}
-        {!judged ? (
-          <div className="flex items-center gap-2">
-            <span className="text-success">user@linuc-lab:~$</span>
-            <input
-              ref={inputRef}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
-              placeholder="コマンドを入力..."
-              className="flex-1 bg-transparent border-none outline-none text-text placeholder:text-text-dim/50 font-mono"
-            />
-          </div>
-        ) : (
-          /* 判定結果 */
-          <div className="pt-2">
-            {isCorrect ? (
-              <p className="text-success text-sm">✓ 正解！素晴らしいです！</p>
-            ) : (
-              <div>
-                <p className="text-danger text-sm mb-2">✗ 不正解</p>
-                <p className="text-text-dim text-xs">
-                  正解: <code className="text-accent">{q.answer}</code>
-                </p>
-              </div>
-            )}
-          </div>
-        )}
-      </div>
+          {/* 入力行 */}
+          {!judged ? (
+            <div>
+              {q.choice.map((c, i) => (
+                <div>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="radio"
+                      name="choice"
+                      ref={inputRef}
+                      value={i + 1}
+                      onChange={(e) => setInput(e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
+                      className="w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 transition-colors"
+                    />
+                    <label>{c}</label>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            /* 判定結果 */
+            <div className="pt-2">
+              {isCorrect ? (
+                <p className="text-success text-sm">✓ 正解！素晴らしいです！</p>
+              ) : (
+                <div>
+                  <p className="text-danger text-sm mb-2">✗ 不正解</p>
+                  <p className="text-text-dim text-xs">
+                    正解: <code className="text-accent">{q.answer}</code>
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+      {q.type === "記述式" && (
+        <div className="bg-black rounded-xl p-5 border border-app-border font-mono text-sm mb-5">
+          {/* ターミナル入力エリア */}
+          {/* 回答済みの行 */}
+          {judged && (
+            <div className="mb-3">
+              <span className="text-success">user@linuc-lab:~$</span>{" "}
+              <span className={isCorrect ? "text-success" : "text-danger"}>{input}</span>
+            </div>
+          )}
 
+          {/* 入力行 */}
+          {!judged ? (
+            <div className="flex items-center gap-2">
+              <span className="text-success">user@linuc-lab:~$</span>
+              <input
+                ref={inputRef}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
+                placeholder="コマンドを入力..."
+                className="flex-1 bg-transparent border-none outline-none text-text placeholder:text-text-dim/50 font-mono"
+              />
+            </div>
+          ) : (
+            /* 判定結果 */
+            <div className="pt-2">
+              {isCorrect ? (
+                <p className="text-success text-sm">✓ 正解！素晴らしいです！</p>
+              ) : (
+                <div>
+                  <p className="text-danger text-sm mb-2">✗ 不正解</p>
+                  <p className="text-text-dim text-xs">
+                    正解: <code className="text-accent">{q.answer}</code>
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
       {/* アクションボタン */}
       <div className="flex gap-3 items-center">
         {!judged ? (

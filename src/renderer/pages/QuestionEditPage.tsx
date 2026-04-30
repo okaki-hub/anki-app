@@ -1,14 +1,18 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
-import type { Difficulty, Question } from "../data/questions";
+import type { Difficulty, Question, QuestionType } from "../data/questions";
 import { useQuestions } from "../hooks/useQuestions";
 
 const DIFFICULTIES: Difficulty[] = ["初級", "中級", "上級"];
+const QUESTIONTYPE: QuestionType[] = ["記述式", "選択式"];
 
 type FormState = {
   parentCategory: number | null;
   category: number;
   difficulty: Difficulty;
+  type: QuestionType;
+  choice: string[];
+  duplication?: boolean;
   question: string;
   answer: string;
   hint: string;
@@ -39,6 +43,8 @@ export function QuestionEditPage() {
       category: q.category,
       difficulty: q.difficulty,
       question: q.question,
+      type: q.type,
+      choice: q.choice,
       answer: q.answer,
       hint: q.hint ?? "",
       explanation: q.explanation ?? "",
@@ -87,6 +93,8 @@ export function QuestionEditPage() {
         ...target!,
         category: form!.category,
         difficulty: form!.difficulty,
+        type: form!.type,
+        choice: form!.choice,
         question: form!.question.trim(),
         answer: form!.answer.trim(),
         hint: form!.hint.trim(),
@@ -120,8 +128,8 @@ export function QuestionEditPage() {
         onSubmit={handleSubmit}
         className="bg-app-card border border-app-border rounded-xl p-6 flex flex-col gap-5"
       >
-        {/* 親カテゴリ・カテゴリ・難易度 */}
-        <div className="grid grid-cols-3 gap-4">
+        {/* 親カテゴリ・カテゴリ */}
+        <div className="grid grid-cols-2 gap-4">
           <div>
             <label className={labelClass}>
               親カテゴリ <span className="text-danger">*</span>
@@ -174,7 +182,9 @@ export function QuestionEditPage() {
               </span>
             </div>
           </div>
-
+        </div>
+        {/* 難易度・問題タイプ */}
+        <div className="grid grid-cols-2 gap-4">
           <div>
             <label className={labelClass}>
               難易度 <span className="text-danger">*</span>
@@ -196,8 +206,32 @@ export function QuestionEditPage() {
               </span>
             </div>
           </div>
+          <div>
+            <label className={labelClass}>
+              問題タイプ <span className="text-danger">*</span>
+            </label>
+            <div className="relative">
+              <select
+                value={form.type}
+                onChange={(e) =>
+                  setForm((prev) =>
+                    prev ? { ...prev, type: e.target.value as QuestionType } : prev,
+                  )
+                }
+                className={selectClass}
+              >
+                {QUESTIONTYPE.map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
+              </select>
+              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-text-dim text-xs">
+                ▼
+              </span>
+            </div>
+          </div>
         </div>
-
         {/* 問題文 */}
         <div>
           <label className={labelClass}>
@@ -210,6 +244,49 @@ export function QuestionEditPage() {
             className={`${inputClass} resize-none leading-relaxed`}
           />
         </div>
+        {form.type === "選択式" && (
+          <div>
+            <label className={labelClass}>
+              選択肢 <span className="text-danger">*</span>
+            </label>
+            {form.choice.map((c, i) => (
+              <div className="flex items-center gap-2">
+                <span className={labelClass}>{i + 1}</span>
+                <input
+                  type="text"
+                  value={c}
+                  onChange={(e) => {
+                    const newChoice = [...form.choice];
+                    newChoice[i] = e.target.value;
+                    setForm((prev) => (prev ? { ...prev, choice: newChoice } : prev));
+                  }}
+                  placeholder={`選択肢${i + 1}`}
+                  className={`${inputClass} font-mono`}
+                />
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={() =>
+                setForm((prev) => (prev ? { ...prev, choice: [...prev.choice, ""] } : prev))
+              }
+              className="px-3 py-1.5 rounded-lg bg-success/50 text-app-bg font-bold text-sm hover:bg-success/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-mono"
+            >
+              追加
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                setForm((prev) =>
+                  prev ? { ...prev, choice: [...prev.choice.slice(0, -1)] } : prev,
+                )
+              }
+              className="px-3 py-1.5 rounded-lg border border-app-border text-text-dim text-sm hover:text-text transition-colors"
+            >
+              削除
+            </button>
+          </div>
+        )}
 
         {/* 解答 */}
         <div>
