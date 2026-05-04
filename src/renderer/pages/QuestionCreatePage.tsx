@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import type { Difficulty } from "../data/questions";
+import type { Difficulty, QuestionType } from "../data/questions";
 import { useQuestions } from "../hooks/useQuestions";
 
 type FormState = {
@@ -8,18 +8,23 @@ type FormState = {
   category: number;
   difficulty: Difficulty;
   question: string;
+  type: QuestionType;
+  choice: string[];
   answer: string;
   hint: string;
   explanation: string;
 };
 
 const DIFFICULTIES: Difficulty[] = ["初級", "中級", "上級"];
+const QUESTIONTYPE: QuestionType[] = ["記述式", "選択式", "複数選択式"];
 
 const INITIAL_FORM: FormState = {
   parentCategory: NaN,
   category: NaN,
   difficulty: "初級",
   question: "",
+  type: "記述式",
+  choice: [],
   answer: "",
   hint: "",
   explanation: "",
@@ -83,13 +88,20 @@ export function QuestionCreatePage() {
         difficulty: form.difficulty,
         question: form.question.trim(),
         answer: form.answer.trim(),
+        type: form.type,
+        choice: form.choice,
         hint: form.hint.trim(),
         explanation: form.explanation.trim(),
         fail_count: 0,
         answer_count: 0,
       });
       setSaved(true);
-      setForm({ ...INITIAL_FORM, parentCategory: form.parentCategory, category: form.category, difficulty: form.difficulty });
+      setForm({
+        ...INITIAL_FORM,
+        parentCategory: form.parentCategory,
+        category: form.category,
+        difficulty: form.difficulty,
+      });
     } catch {
       setError("保存に失敗しました。もう一度お試しください。");
     } finally {
@@ -112,8 +124,8 @@ export function QuestionCreatePage() {
         onSubmit={handleSubmit}
         className="bg-app-card border border-app-border rounded-xl p-6 flex flex-col gap-5"
       >
-        {/* 親カテゴリ・カテゴリ・難易度（3列） */}
-        <div className="grid grid-cols-3 gap-4">
+        {/* 親カテゴリ・カテゴリ（2列） */}
+        <div className="grid grid-cols-2 gap-4">
           <div>
             <label className={labelClass}>
               親カテゴリ <span className="text-danger">*</span>
@@ -133,8 +145,7 @@ export function QuestionCreatePage() {
                     <option key={cat.id} value={cat.id}>
                       {cat.icon} {cat.name}
                     </option>
-                  ))
-                }
+                  ))}
               </select>
               <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-text-dim text-xs">
                 ▼
@@ -168,7 +179,9 @@ export function QuestionCreatePage() {
               </span>
             </div>
           </div>
-
+        </div>
+        {/* 難易度・問題タイプ（2列） */}
+        <div className="grid grid-cols-2 gap-4">
           <div>
             <label className={labelClass}>
               難易度 <span className="text-danger">*</span>
@@ -190,8 +203,34 @@ export function QuestionCreatePage() {
               </span>
             </div>
           </div>
+          <div>
+            <label className={labelClass}>
+              問題タイプ <span className="text-danger">*</span>
+            </label>
+            <div className="relative">
+              <select
+                value={form.type}
+                onChange={(e) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    type: e.target.value as QuestionType,
+                    choice: ["", "", ""],
+                  }))
+                }
+                className={selectClass}
+              >
+                {QUESTIONTYPE.map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
+              </select>
+              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-text-dim text-xs">
+                ▼
+              </span>
+            </div>
+          </div>
         </div>
-
         {/* 問題文 */}
         <div>
           <label className={labelClass}>
@@ -206,6 +245,46 @@ export function QuestionCreatePage() {
           />
         </div>
 
+        {/* 選択肢 */}
+        {(form.type === "選択式" || form.type === "複数選択式") &&(
+          <div>
+            <label className={labelClass}>
+              選択肢 <span className="text-danger">*</span>
+            </label>
+            {form.choice.map((c, i) => (
+              <div className="flex items-center gap-2">
+                <span className={labelClass}>{i + 1}</span>
+                <input
+                  type="text"
+                  value={c}
+                  onChange={(e) => {
+                    const newChoice = [...form.choice];
+                    newChoice[i] = e.target.value;
+                    setForm((prev) => ({ ...prev, choice: newChoice }));
+                  }}
+                  placeholder={`選択肢${i + 1}`}
+                  className={`${inputClass} font-mono`}
+                />
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={() => setForm((prev) => ({ ...prev, choice: [...prev.choice, ""] }))}
+              className="px-3 py-1.5 rounded-lg bg-success/50 text-app-bg font-bold text-sm hover:bg-success/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-mono"
+            >
+              追加
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                setForm((prev) => ({ ...prev, choice: [...prev.choice.slice(0, -1)] }))
+              }
+              className="px-3 py-1.5 rounded-lg border border-app-border text-text-dim text-sm hover:text-text transition-colors"
+            >
+              削除
+            </button>
+          </div>
+        )}
         {/* 解答 */}
         <div>
           <label className={labelClass}>

@@ -8,7 +8,7 @@ import type { HistoryEntry } from "../data/history";
 type AnswerResult = {
   questionId: number;
   correct: boolean;
-  userInput: string;
+  userInput: string | string[]; // 記述式はstring、複数選択式はstring[]でユーザーの回答を保持
 };
 
 type LocationState = {
@@ -35,10 +35,10 @@ export function ResultPage() {
     for (const r of state.results) {
       const q = questions.find((q) => q.id === r.questionId);
       if (!q) continue;
-      const catName = categories.find((cat) => cat.id === q.category)?.name ?? q.category.toString();
-      if (!byCat[catName]) byCat[catName] = { correct: 0, total: 0 };
-      byCat[catName].total++;
-      if (r.correct) byCat[q.category].correct++;
+      const catId = categories.find((cat) => cat.id === q.category)?.id ?? q.category;
+      if (!byCat[catId]) byCat[catId] = { correct: 0, total: 0 };
+      byCat[catId].total++;
+      if (r.correct) byCat[catId].correct++;
     }
 
     const maxId = history.length > 0 ? Math.max(...history.map((h) => h.id)) : 0;
