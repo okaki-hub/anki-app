@@ -10,14 +10,13 @@ type FormState = {
   question: string;
   type: QuestionType;
   choice: string[];
-  duplication?: boolean;
   answer: string;
   hint: string;
   explanation: string;
 };
 
 const DIFFICULTIES: Difficulty[] = ["初級", "中級", "上級"];
-const QUESTIONTYPE: QuestionType[] = ["記述式", "選択式"];
+const QUESTIONTYPE: QuestionType[] = ["記述式", "選択式", "複数選択式"];
 
 const INITIAL_FORM: FormState = {
   parentCategory: NaN,
@@ -91,7 +90,6 @@ export function QuestionCreatePage() {
         answer: form.answer.trim(),
         type: form.type,
         choice: form.choice,
-        duplication: form.duplication,
         hint: form.hint.trim(),
         explanation: form.explanation.trim(),
         fail_count: 0,
@@ -248,7 +246,7 @@ export function QuestionCreatePage() {
         </div>
 
         {/* 選択肢 */}
-        {form.type === "選択式" && (
+        {(form.type === "選択式" || form.type === "複数選択式") &&(
           <div>
             <label className={labelClass}>
               選択肢 <span className="text-danger">*</span>

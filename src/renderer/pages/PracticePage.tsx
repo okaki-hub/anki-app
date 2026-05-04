@@ -6,7 +6,7 @@ import { useQuestions } from "../hooks/useQuestions";
 type AnswerResult = {
   questionId: number;
   correct: boolean;
-  userInput: string;
+  userInput: string | string[]; // 単一選択式は文字列、複数選択式は文字列の配列で保持
 };
 
 export function PracticePage() {
@@ -34,7 +34,8 @@ export function PracticePage() {
   const [sessionQuestions, setSessionQuestions] = useState<typeof allQuestions>([]);
   const sessionInitialized = useRef(false);
   const [qIndex, setQIndex] = useState(0);
-  const [input, setInput] = useState(locationState?.returnInput ?? "");
+  const [input, setInput] = useState(locationState?.returnInput ?? ""); //記述式・選択式
+  const [selectedChoices, setSelectedChoices] = useState<string[]>([]); //複数選択式
   const [judged, setJudged] = useState(locationState?.returnJudged ?? false);
   const [isCorrect, setIsCorrect] = useState(locationState?.returnIsCorrect ?? false);
   const [showHint, setShowHint] = useState(locationState?.returnShowHint ?? false);
@@ -86,11 +87,17 @@ export function PracticePage() {
   const title = `${categoryIcon} ${cateogryName}`;
 
   const handleSubmit = () => {
-    if (!input.trim() || judged) return;
-    const correct = input.trim() === q.answer;
+    if (q.type === "複数選択式"){
+      if(selectedChoices.length === 0 || judged) return;
+    }else{
+      if (!input.trim() || judged) return;
+    }
+    const correct = q.type === "複数選択式" 
+      ? selectedChoices.sort().join(",") === q.answer
+      : input.trim() === q.answer;
     setIsCorrect(correct);
     setJudged(true);
-    setResults((prev) => [...prev, { questionId: q.id, correct, userInput: input.trim() }]);
+    setResults((prev) => [...prev, { questionId: q.id, correct, userInput: q.type === "複数選択式" ? selectedChoices : input.trim() }]);
     recordAnswer(q.id, correct);
   };
 
@@ -100,6 +107,7 @@ export function PracticePage() {
     } else {
       setQIndex((i) => i + 1);
       setInput("");
+      setSelectedChoices([]);
       setJudged(false);
       setIsCorrect(false);
       setShowHint(false);
@@ -111,6 +119,7 @@ export function PracticePage() {
     setResults((prev) => prev.filter((r) => r.questionId !== prevQ.id));
     setQIndex((i) => i - 1);
     setInput("");
+    setSelectedChoices([]);
     setJudged(false);
     setIsCorrect(false);
     setShowHint(false);
@@ -122,6 +131,7 @@ export function PracticePage() {
     } else {
       setQIndex((i) => i + 1);
       setInput("");
+      setSelectedChoices([]);
       setJudged(false);
       setIsCorrect(false);
       setShowHint(false);
@@ -160,10 +170,11 @@ export function PracticePage() {
         <div className="bg-black rounded-xl p-5 border border-app-border font-mono text-sm mb-5">
           {/* 選択エリア */}
           {/* 回答済みの行 */}
-          {judged && (
+          {judged &&(
             <div className="mb-3">
-              <span className="text-success">user@linuc-lab:~$</span>{" "}
-              <span className={isCorrect ? "text-success" : "text-danger"}>{input}</span>
+              <span className={isCorrect ? "text-success" : "text-danger"}>
+                {q.choice[Number(input) - 1] || "（選択肢外の回答）"}
+                </span>
             </div>
           )}
 
@@ -171,7 +182,7 @@ export function PracticePage() {
           {!judged ? (
             <div>
               {q.choice.map((c, i) => (
-                <div>
+                <div key={i}>
                   <div className="flex items-center gap-2">
                     <input
                       type="radio"
@@ -196,7 +207,7 @@ export function PracticePage() {
                 <div>
                   <p className="text-danger text-sm mb-2">✗ 不正解</p>
                   <p className="text-text-dim text-xs">
-                    正解: <code className="text-accent">{q.answer}</code>
+                    正解: <code className="text-accent">{q.choice[Number(q.answer) - 1]}</code>
                   </p>
                 </div>
               )}
@@ -204,6 +215,56 @@ export function PracticePage() {
           )}
         </div>
       )}
+      {q.type === "複数選択式" && (
+        <div className="bg-black rounded-xl p-5 border border-app-border font-mono text-sm mb-5">
+          {/* 選択エリア */}
+          {/* 回答済みの行 */}
+          {judged &&(
+            <div className="mb-3">
+              <span className={isCorrect ? "text-success" : "text-danger"}>
+                {q.choice.filter((_, i) => selectedChoices.includes(String(i + 1))).map((c) => <li key={c}>{c}</li>) || "（選択肢外の回答）"}
+                </span>
+            </div>
+          )}
+
+          {/* 入力行 */}
+          {!judged ? (
+            <div>
+              {q.choice.map((c, i) => (
+                <div>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      name="choice"
+                      ref={inputRef}
+                      value={i + 1}
+                      onChange={(e) => setSelectedChoices(e.target.checked ? [...selectedChoices, e.target.value] : selectedChoices.filter((v) => v !== e.target.value))}
+                      onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
+                      className="w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 transition-colors"
+                    />
+                    <label>{c}</label>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            /* 判定結果 */
+            <div className="pt-2">
+              {isCorrect ? (
+                <p className="text-success text-sm">✓ 正解！素晴らしいです！</p>
+              ) : (
+                <div>
+                  <p className="text-danger text-sm mb-2">✗ 不正解</p>
+                  <p className="text-text-dim text-sm">
+                    正解: <code className="text-accent">{q.answer.split(",").map((a) => <li key={a}>{q.choice[Number(a) - 1]}</li>)}</code>
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
       {q.type === "記述式" && (
         <div className="bg-black rounded-xl p-5 border border-app-border font-mono text-sm mb-5">
           {/* ターミナル入力エリア */}

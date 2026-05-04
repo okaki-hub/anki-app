@@ -4,7 +4,7 @@ import type { Difficulty, Question, QuestionType } from "../data/questions";
 import { useQuestions } from "../hooks/useQuestions";
 
 const DIFFICULTIES: Difficulty[] = ["初級", "中級", "上級"];
-const QUESTIONTYPE: QuestionType[] = ["記述式", "選択式"];
+const QUESTIONTYPE: QuestionType[] = ["記述式", "選択式", "複数選択式"];
 
 type FormState = {
   parentCategory: number | null;
@@ -12,7 +12,6 @@ type FormState = {
   difficulty: Difficulty;
   type: QuestionType;
   choice: string[];
-  duplication?: boolean;
   question: string;
   answer: string;
   hint: string;
@@ -43,7 +42,7 @@ export function QuestionEditPage() {
       category: q.category,
       difficulty: q.difficulty,
       question: q.question,
-      type: q.type,
+      type: q.type ? q.type : "記述式",
       choice: q.choice,
       answer: q.answer,
       hint: q.hint ?? "",
@@ -244,7 +243,7 @@ export function QuestionEditPage() {
             className={`${inputClass} resize-none leading-relaxed`}
           />
         </div>
-        {form.type === "選択式" && (
+        {(form.type === "選択式" || form.type === "複数選択式") && (
           <div>
             <label className={labelClass}>
               選択肢 <span className="text-danger">*</span>
