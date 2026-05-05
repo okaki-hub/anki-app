@@ -1,8 +1,12 @@
 import { useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, useOutletContext } from "react-router-dom";
 import { useQuestions } from "../hooks/useQuestions";
 
 type Mode = "order" | "mistakes";
+
+type OutletContext = {
+  selectedExam: number;
+}
 
 const MODES: { id: Mode; title: string; desc: string; icon: string; color: string }[] = [
   {
@@ -22,9 +26,10 @@ const MODES: { id: Mode; title: string; desc: string; icon: string; color: strin
 ];
 
 export function PracticeModeSelectPage() {
+  const {selectedExam} = useOutletContext<OutletContext>();
   const navigate = useNavigate();
   const location = useLocation();
-  const categories= useQuestions().categories;
+  const categories= useQuestions(selectedExam).categories;
   const locationState = location.state as { categoryId?: number; startFromId?: number } | null;
   const categoryId = locationState?.categoryId ?? null;
   const startFromId  = locationState?.startFromId ?? null;

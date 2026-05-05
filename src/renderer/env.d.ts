@@ -1,4 +1,4 @@
-import type { Question, Category } from "./data/questions";
+import type { Question, Category, Exam } from "./data/questions";
 import type { HistoryEntry } from "./data/history";
 import type { Task } from "./data/tasks";
 
@@ -12,12 +12,13 @@ declare global {
   interface Window {
     electronAPI: {
       getAppVersion(): Promise<string>;
-      getQuestions(): Promise<{ categories: Category[]; questions: Question[] }>;
-      getHistory(): Promise<HistoryEntry[]>;
-      saveHistory(entries: HistoryEntry[]): Promise<void>;
-      getTasks(): Promise<Task[]>;
-      saveTasks(tasks: Task[]): Promise<void>;
-      saveQuestions(data: { categories: Category[]; questions: Question[] }): Promise<void>;
+      getExams(): Promise<{ exams: Exam[]}>;
+      getQuestions(examId: number): Promise<{ categories: Category[]; questions: Question[] }>;
+      getHistory(examId: number): Promise<HistoryEntry[]>;
+      saveHistory(examId: number, entries: HistoryEntry[]): Promise<void>;
+      getTasks(examId: number): Promise<Task[]>;
+      saveTasks(examId: number, tasks: Task[]): Promise<void>;
+      saveQuestions(examId: number, data: { categories: Category[]; questions: Question[] }): Promise<void>;
     };
   }
 }

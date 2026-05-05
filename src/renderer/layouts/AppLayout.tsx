@@ -1,5 +1,7 @@
 import { Outlet, useLocation } from "react-router-dom";
 import { Sidebar } from "../components/Sidebar";
+import { useState, useEffect } from "react";
+import { Exam } from "../data/questions"
 
 const PAGE_TITLES: Record<string, string> = {
   "/":          "ホーム",
@@ -17,13 +19,24 @@ const USER_INITIAL = "T";
 
 export function AppLayout() {
   const { pathname } = useLocation();
-  const title =
+  const [selectedExam, setSelectedExam] = useState<number>(1);
+  const [exams, setExams] = useState<Exam[]>([]);
+  
+  useEffect(() => {
+    window.electronAPI
+    .getExams()
+    .then(({exams}) => {
+    setExams(exams);
+    })
+  }, [])
+
+  const title = 
     PAGE_TITLES[pathname] ??
     (/^\/questions\/\d+\/edit$/.test(pathname) ? "問題編集" : "LinuC Lab");
 
   return (
     <div className="flex min-h-screen bg-app-bg text-text font-sans">
-      <Sidebar />
+      <Sidebar exams={exams} selectedExam={selectedExam} setSelectedExam = {setSelectedExam} />
 
       {/* サイドバー分のオフセット */}
       <div className="ml-60 flex-1 min-h-screen flex flex-col">
@@ -41,7 +54,7 @@ export function AppLayout() {
 
         {/* ページコンテンツ（各Routeのelementが描画される） */}
         <main className="p-8 max-w-[1100px] w-full">
-          <Outlet />
+          <Outlet context={{ selectedExam }} />
         </main>
       </div>
     </div>

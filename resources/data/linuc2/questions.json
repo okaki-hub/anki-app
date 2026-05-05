@@ -1,0 +1,111 @@
+{
+  "categories": [
+    { "id": 1, "parentId": null, "name": "201試験", "icon": "🐧", "count": 0, "color": "#22d3ee" },
+    { "id": 2, "parentId": null, "name": "202試験", "icon": "🖥️", "count": 0, "color": "#a78bfa" },
+    {
+      "id": 3,
+      "parentId": 1,
+      "name": "システム起動とLinuxカーネル",
+      "icon": "🚀",
+      "count": 0,
+      "color": "#22d3ee"
+    },
+    {
+      "id": 4,
+      "parentId": 1,
+      "name": "ファイルシステムとストレージ管理",
+      "icon": "💾",
+      "count": 0,
+      "color": "#34d399"
+    },
+    {
+      "id": 5,
+      "parentId": 1,
+      "name": "ネットワーク構成",
+      "icon": "🌐",
+      "count": 0,
+      "color": "#fbbf24"
+    },
+    {
+      "id": 6,
+      "parentId": 1,
+      "name": "システム保守と運用管理",
+      "icon": "⚙️",
+      "count": 0,
+      "color": "#a78bfa"
+    },
+    {
+      "id": 7,
+      "parentId": 1,
+      "name": "仮想化サーバー",
+      "icon": "☁️",
+      "count": 0,
+      "color": "#f472b6"
+    },
+    {
+      "id": 8,
+      "parentId": 1,
+      "name": "コンテナ",
+      "icon": "🐳",
+      "count": 0,
+      "color": "#fb923c"
+    },
+    {
+      "id": 9,
+      "parentId": 2,
+      "name": "ネットワーククライアントの管理",
+      "icon": "🔌",
+      "count": 0,
+      "color": "#38bdf8"
+    },
+    {
+      "id": 10,
+      "parentId": 2,
+      "name": "ドメインネームサーバー",
+      "icon": "📡",
+      "count": 0,
+      "color": "#34d399"
+    },
+    {
+      "id": 11,
+      "parentId": 2,
+      "name": "HTTPサーバーとプロキシサーバー",
+      "icon": "🌍",
+      "count": 0,
+      "color": "#fbbf24"
+    },
+    {
+      "id": 12,
+      "parentId": 2,
+      "name": "電子メールサービス",
+      "icon": "📧",
+      "count": 0,
+      "color": "#f87171"
+    },
+    {
+      "id": 13,
+      "parentId": 2,
+      "name": "ファイル共有サービス",
+      "icon": "🗂️",
+      "count": 0,
+      "color": "#4ade80"
+    },
+    {
+      "id": 14,
+      "parentId": 2,
+      "name": "セキュリティ",
+      "icon": "🔒",
+      "count": 0,
+      "color": "#c084fc"
+    },
+    {
+      "id": 15,
+      "parentId": 2,
+      "name": "システムアーキテクチャ",
+      "icon": "🏗️",
+      "count": 0,
+      "color": "#fb923c"
+    }
+  ],
+  "questions": []
+}

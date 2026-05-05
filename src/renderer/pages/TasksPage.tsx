@@ -1,6 +1,11 @@
 import { useState } from "react";
+import { useOutletContext} from "react-router-dom"
 import type { TaskStatus } from "../data/tasks";
 import { useTasks } from "../hooks/useTasks";
+
+type OutletContext = {
+  selectedExam: number;
+}
 
 const STATUS_LABELS: Record<TaskStatus, string> = {
   todo:        "未着手",
@@ -21,7 +26,8 @@ const DIFFICULTY_CLASSES: Record<string, string> = {
 };
 
 export function TasksPage() {
-  const { tasks, loading, saveTasks } = useTasks();
+  const {selectedExam} = useOutletContext<OutletContext>();
+  const { tasks, loading, saveTasks } = useTasks(selectedExam);
   const [filter, setFilter] = useState<TaskStatus | "all">("all");
 
   if (loading) return (

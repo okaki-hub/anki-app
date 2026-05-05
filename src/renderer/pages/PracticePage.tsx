@@ -1,7 +1,11 @@
 import { useState, useRef, useEffect } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, useOutletContext } from "react-router-dom";
 import { ProgressBar } from "../components/ProgressBar";
 import { useQuestions } from "../hooks/useQuestions";
+
+type OutletContext = {
+  selectedExam: number;
+}
 
 type AnswerResult = {
   questionId: number;
@@ -10,6 +14,7 @@ type AnswerResult = {
 };
 
 export function PracticePage() {
+  const {selectedExam} = useOutletContext<OutletContext>();
   const navigate = useNavigate();
   const location = useLocation();
   type PracticeState = {
@@ -29,7 +34,7 @@ export function PracticePage() {
   const startFromId = locationState?.startFromId ?? null;
   const returnQuestionId = locationState?.returnQuestionId ?? null;
 
-  const { categories, questions: allQuestions, loading, recordAnswer } = useQuestions();
+  const { categories, questions: allQuestions, loading, recordAnswer } = useQuestions(selectedExam);
   // セッション開始時に問題リストを固定する（recordAnswer による再ソートを防ぐ）
   const [sessionQuestions, setSessionQuestions] = useState<typeof allQuestions>([]);
   const sessionInitialized = useRef(false);

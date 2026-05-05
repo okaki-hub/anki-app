@@ -1,9 +1,13 @@
 import { useEffect, useRef } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, useOutletContext } from "react-router-dom";
 import { useQuestions } from "../hooks/useQuestions";
 import { useHistory } from "../hooks/useHistory";
 import { ProgressBar } from "../components/ProgressBar";
 import type { HistoryEntry } from "../data/history";
+
+type OutletContext = {
+  selectedExam: number;
+}
 
 type AnswerResult = {
   questionId: number;
@@ -16,11 +20,12 @@ type LocationState = {
 };
 
 export function ResultPage() {
+  const {selectedExam} = useOutletContext<OutletContext>();
   const navigate = useNavigate();
   const location = useLocation();
   const state = (location.state ?? {}) as LocationState;
-  const { categories, questions, loading: questionsLoading } = useQuestions();
-  const { history, loading: historyLoading, saveHistory } = useHistory();
+  const { categories, questions, loading: questionsLoading } = useQuestions(selectedExam);
+  const { history, loading: historyLoading, saveHistory } = useHistory(selectedExam);
   const savedRef = useRef(false);
 
   // セッション結果を history.json に保存（1回だけ）

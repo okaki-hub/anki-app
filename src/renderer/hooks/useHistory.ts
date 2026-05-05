@@ -7,19 +7,19 @@ type UseHistoryResult = {
   saveHistory: (entries: HistoryEntry[]) => Promise<void>;
 };
 
-export function useHistory(): UseHistoryResult {
+export function useHistory(examId: number): UseHistoryResult {
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     window.electronAPI
-      .getHistory()
+      .getHistory(examId)
       .then(setHistory)
       .finally(() => setLoading(false));
-  }, []);
+  }, [examId]);
 
   async function saveHistory(entries: HistoryEntry[]): Promise<void> {
-    await window.electronAPI.saveHistory(entries);
+    await window.electronAPI.saveHistory(examId, entries);
     setHistory(entries);
   }
 

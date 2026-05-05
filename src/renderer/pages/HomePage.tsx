@@ -1,8 +1,12 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useOutletContext } from "react-router-dom";
 import { ProgressBar } from "../components/ProgressBar";
 import { useHistory } from "../hooks/useHistory";
 import { useQuestions } from "../hooks/useQuestions";
 import type { HistoryEntry } from "../data/history";
+
+type OutletContext = {
+  selectedExam: number;
+}
 
 const CATEGORY_COLORS = ["#34d399", "#fbbf24", "#a78bfa", "#f87171", "#22d3ee", "#fb923c"];
 
@@ -27,9 +31,10 @@ function scoreBadgeClass(score: number) {
 }
 
 export function HomePage() {
+  const { selectedExam } = useOutletContext<OutletContext>();
   const navigate = useNavigate();
-  const { history, loading: historyLoading } = useHistory();
-  const { questions, loading: questionsLoading } = useQuestions();
+  const { history, loading: historyLoading } = useHistory(selectedExam);
+  const { questions, loading: questionsLoading } = useQuestions(selectedExam);
 
   const recentHistory = history.slice(0, 3);
 

@@ -195,44 +195,71 @@ async function initUserDataFile(filename: string): Promise<void> {
   }
 }
 
+/** 試験のパスを返す
+ * input: examId
+ * output: examPath
+*/
+async function getExamPath(examId: number): Promise<string> {
+  await initUserDataFile("exams.json");
+  const raw = await fs.readFile(getUserDataPath("exams.json"), "utf-8")
+  const { exams } = JSON.parse(raw);
+  const exam = exams.find((e: {id:number, path: string}) => e.id === examId);
+  if(!exam) throw new Error(`exam not found: ${examId}`);
+  const examPath = exam.path;
+  return examPath
+}
+
+/** 試験を返す */
+ipcMain.handle("data:getExams", async () => {
+  await initUserDataFile("exams.json");
+  const raw = await fs.readFile(getUserDataPath("exams.json"), "utf-8")
+  return JSON.parse(raw);
+});
+
 /** 問題・カテゴリ一覧を返す（初回はリソースからuserDataにコピーして読み込む） */
-ipcMain.handle("data:getQuestions", async () => {
-  await initUserDataFile("questions.json");
-  const raw = await fs.readFile(getUserDataPath("questions.json"), "utf-8");
+ipcMain.handle("data:getQuestions", async (_event, examId: number) => {
+  const examPath = await getExamPath(examId);
+  await initUserDataFile(`${examPath}/questions.json`);
+  const raw = await fs.readFile(getUserDataPath(`${examPath}/questions.json`), "utf-8")
   return JSON.parse(raw);
 });
 
 /** 問題・カテゴリ一覧を保存する */
-ipcMain.handle("data:saveQuestions", async (_event, data: unknown) => {
-  const dest = getUserDataPath("questions.json");
+ipcMain.handle("data:saveQuestions", async (_event, examId: number, data: unknown) => {
+  const examPath = await getExamPath(examId);
+  const dest = getUserDataPath(`${examPath}/questions.json`)
   await fs.mkdir(path.dirname(dest), { recursive: true });
   await fs.writeFile(dest, JSON.stringify(data, null, 2));
 });
 
 /** 学習履歴一覧を返す（ユーザーデータから読み込み） */
-ipcMain.handle("data:getHistory", async () => {
-  await initUserDataFile("history.json");
-  const raw = await fs.readFile(getUserDataPath("history.json"), "utf-8");
+ipcMain.handle("data:getHistory", async (_event, examId: number) => {
+  const examPath = await getExamPath(examId);
+  await initUserDataFile(`${examPath}/history.json`);
+  const raw = await fs.readFile(getUserDataPath(`${examPath}/history.json`), "utf-8");
   return JSON.parse(raw);
 });
 
 /** 学習履歴を保存する */
-ipcMain.handle("data:saveHistory", async (_event, entries: unknown) => {
-  const dest = getUserDataPath("history.json");
+ipcMain.handle("data:saveHistory", async (_event, examId: number, entries: unknown) => {
+  const examPath = await getExamPath(examId);
+  const dest = getUserDataPath(`${examPath}/history.json`);
   await fs.mkdir(path.dirname(dest), { recursive: true });
   await fs.writeFile(dest, JSON.stringify(entries, null, 2));
 });
 
 /** タスク一覧を返す（ユーザーデータから読み込み） */
-ipcMain.handle("data:getTasks", async () => {
-  await initUserDataFile("tasks.json");
-  const raw = await fs.readFile(getUserDataPath("tasks.json"), "utf-8");
+ipcMain.handle("data:getTasks", async (_event, examId: number) => {
+  const examPath = await getExamPath(examId);
+  await initUserDataFile(`${examPath}/tasks.json`);
+  const raw = await fs.readFile(getUserDataPath(`${examPath}/tasks.json`), "utf-8");
   return JSON.parse(raw);
 });
 
 /** タスク一覧を保存する */
-ipcMain.handle("data:saveTasks", async (_event, tasks: unknown) => {
-  const dest = getUserDataPath("tasks.json");
+ipcMain.handle("data:saveTasks", async (_event,examId: number, tasks: unknown) => {
+  const examPath = await getExamPath(examId);
+  const dest = getUserDataPath(`${examPath}/tasks.json`);
   await fs.mkdir(path.dirname(dest), { recursive: true });
   await fs.writeFile(dest, JSON.stringify(tasks, null, 2));
 });

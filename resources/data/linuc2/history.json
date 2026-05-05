@@ -1,0 +1,7 @@
+[
+  { "id": 1, "date": "2026-02-15", "category": "システム起動とLinuxカーネル", "correct": 7,  "total": 10, "score": 70  },
+  { "id": 2, "date": "2026-02-14", "category": "ファイルシステムとストレージ管理", "correct": 6,  "total": 10, "score": 60  },
+  { "id": 3, "date": "2026-02-13", "category": "ネットワーク構成",     "correct": 8,  "total": 10, "score": 80  },
+  { "id": 4, "date": "2026-02-12", "category": "セキュリティ", "correct": 5,  "total": 10, "score": 50  },
+  { "id": 5, "date": "2026-02-11", "category": "HTTPサーバーとプロキシサーバー", "correct": 9, "total": 10, "score": 90 }
+]
