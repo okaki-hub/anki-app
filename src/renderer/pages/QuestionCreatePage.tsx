@@ -15,6 +15,7 @@ type FormState = {
   type: QuestionType;
   choice: string[];
   answer: string;
+  regAnswer?: string;
   hint: string;
   explanation: string;
 };
@@ -30,6 +31,7 @@ const INITIAL_FORM: FormState = {
   type: "記述式",
   choice: [],
   answer: "",
+  regAnswer: "",
   hint: "",
   explanation: "",
 };
@@ -93,6 +95,7 @@ export function QuestionCreatePage() {
         difficulty: form.difficulty,
         question: form.question.trim(),
         answer: form.answer.trim(),
+        regAnswer: form.regAnswer?.trim(),
         type: form.type,
         choice: form.choice,
         hint: form.hint.trim(),
@@ -293,12 +296,24 @@ export function QuestionCreatePage() {
         {/* 解答 */}
         <div>
           <label className={labelClass}>
-            解答（コマンド） <span className="text-danger">*</span>
+            解答（全文一致） <span className="text-danger">*</span>
           </label>
           <input
             type="text"
             value={form.answer}
             onChange={(e) => set("answer", e.target.value)}
+            placeholder="回答ルール）文字列は半角クウォートで囲う"
+            className={`${inputClass} font-mono`}
+          />
+        </div>
+        <div>
+          <label className={labelClass}>
+            解答（正規表現）
+          </label>
+          <input
+            type="text"
+            value={form.regAnswer}
+            onChange={(e) => set("regAnswer", e.target.value)}
             placeholder="回答ルール）文字列は半角クウォートで囲う"
             className={`${inputClass} font-mono`}
           />
