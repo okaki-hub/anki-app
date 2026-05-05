@@ -1,6 +1,11 @@
 import { useState } from "react";
+import { useOutletContext } from "react-router-dom";
 import type { HistoryEntry } from "../data/history";
 import { useHistory } from "../hooks/useHistory";
+
+type OutletContext = {
+  selectedExam: number;
+}
 
 function scoreBadgeClass(score: number) {
   if (score >= 80) return "bg-success/10 text-success";
@@ -9,7 +14,8 @@ function scoreBadgeClass(score: number) {
 }
 
 export function HistoryPage() {
-  const { history, loading } = useHistory();
+  const { selectedExam } = useOutletContext<OutletContext>();
+  const { history, loading } = useHistory(selectedExam);
   const [selected, setSelected] = useState<HistoryEntry | null>(null);
 
   if (loading) return (

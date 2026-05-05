@@ -11,39 +11,40 @@ type UseQuestionsResult = {
   deleteQuestion: (id: number) => Promise<void>;
 };
 
-export function useQuestions(): UseQuestionsResult {
+export function useQuestions(examId: number): UseQuestionsResult {
   const [categories, setCategories] = useState<Category[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     window.electronAPI
-      .getQuestions()
+      .getQuestions(examId)
       .then(({ categories, questions }) => {
         setCategories(categories);
         setQuestions(questions);
       })
       .finally(() => setLoading(false));
-  }, []);
+  }, [examId]);
 
   async function addQuestion(q: Omit<Question, "id">): Promise<void> {
     const nextId = questions.length > 0 ? Math.max(...questions.map((x) => x.id)) + 1 : 1;
     const newQuestion: Question = { id: nextId, ...q };
     const updatedQuestions = [...questions, newQuestion];
-
     // category の count を更新
     const childCat = categories.find((cat) => cat.id === q.category);
-
     const updatedCategories = categories.map((cat) => {
       if (cat.id === q.category) return { ...cat, count: cat.count + 1 };
       if (childCat && cat.id === childCat.parentId) return { ...cat, count: cat.count + 1 };
       return cat;
     });
 
-    await window.electronAPI.saveQuestions({
+    await window.electronAPI.saveQuestions(
+      examId,
+      {
       categories: updatedCategories,
       questions: updatedQuestions,
-    });
+      }
+  );
     setQuestions(updatedQuestions);
     setCategories(updatedCategories);
   }
@@ -58,7 +59,7 @@ export function useQuestions(): UseQuestionsResult {
           }
         : q,
     );
-    await window.electronAPI.saveQuestions({ categories, questions: updatedQuestions });
+    await window.electronAPI.saveQuestions(examId, { categories, questions: updatedQuestions });
     setQuestions(updatedQuestions);
   }
 
@@ -80,10 +81,13 @@ export function useQuestions(): UseQuestionsResult {
           })
         : categories;
 
-    await window.electronAPI.saveQuestions({
+    await window.electronAPI.saveQuestions(
+      examId,
+      {
       categories: updatedCategories,
       questions: updatedQuestions,
-    });
+      }
+    );
     setQuestions(updatedQuestions);
     setCategories(updatedCategories);
   }
@@ -101,10 +105,13 @@ export function useQuestions(): UseQuestionsResult {
         })
       : categories;
 
-    await window.electronAPI.saveQuestions({
+    await window.electronAPI.saveQuestions(
+      examId,
+      {
       categories: updatedCategories,
       questions: updatedQuestions,
-    });
+      }
+  );
     setQuestions(updatedQuestions);
     setCategories(updatedCategories);
   }

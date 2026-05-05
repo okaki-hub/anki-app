@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useOutletContext } from "react-router-dom";
 import { ProgressBar } from "../components/ProgressBar";
 import { useQuestions } from "../hooks/useQuestions";
 
@@ -8,11 +8,16 @@ const CATEGORY_PROGRESS: Record<number, number> = {
   1: 88, 2: 55, 3: 40, 4: 22, 5: 10, 6: 65,
 };
 
+type OutletContext = {
+  selectedExam: number;
+}
+
 export function PracticeSelectPage() {
+  const {selectedExam} = useOutletContext<OutletContext>();
   const navigate = useNavigate();
   const [selectedGroup, setSelectedGroup] = useState<number | null>(null);
   const [hoveredId, setHoveredId] = useState<number | null>(null);
-  const { categories, questions, loading } = useQuestions();
+  const { categories, questions, loading } = useQuestions(selectedExam);
   const parentCategories = categories.filter((cat) => cat.parentId === null);
   const childCategories = selectedGroup === null
     ? categories.filter((cat) => cat.parentId !== null)

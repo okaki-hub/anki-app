@@ -1,4 +1,5 @@
 import { useNavigate, useLocation } from "react-router-dom";
+import { Exam } from "../data/questions"
 
 const NAV_ITEMS = [
   { id: "home", path: "/", icon: "⌂", label: "ホーム" },
@@ -10,7 +11,13 @@ const NAV_ITEMS = [
   { id: "settings", path: "/settings", icon: "⚙", label: "設定" },
 ] as const;
 
-export function Sidebar() {
+type Props = {
+  exams: Exam[];
+  selectedExam: number;
+  setSelectedExam: (id: number) => void;
+}
+
+export function Sidebar({exams, selectedExam, setSelectedExam}: Props) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
@@ -22,6 +29,20 @@ export function Sidebar() {
           LinuC<span className="text-success">Lab</span>
         </div>
         <div className="text-xs text-text-dim mt-0.5">Terminal Learning Platform</div>
+      </div>
+
+      {/* 試験選択 */}
+      <div className="px-4 py-3 border-b border-app-border">
+        <p className="text-x text-text-dim mb-1.5">試験選択</p>
+        <select
+          value={selectedExam}
+          onChange={(e) => setSelectedExam(Number(e.target.value))}
+          className="w-full bg-app-bg border border-app-border text-text text-sm rounded px-2 py-1.5 focus:outline-none focus:border-accent cursor-pointer"
+        >
+          {exams.map((e) => (
+            <option key={e.id} value={e.id}> {e.name}</option>
+          ))}
+        </select>
       </div>
 
       {/* ナビゲーション */}

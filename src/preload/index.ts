@@ -30,21 +30,23 @@ contextBridge.exposeInMainWorld("electronAPI", {
   // Data
   // ============================================================
 
+  /** 試験一覧を取得する */
+  getExams: () => ipcRenderer.invoke("data:getExams"),
   /** 問題・カテゴリ一覧を取得する（読み取り専用） */
-  getQuestions: () => ipcRenderer.invoke("data:getQuestions"),
+  getQuestions: (examId: number) => ipcRenderer.invoke("data:getQuestions", examId),
 
   /** 学習履歴一覧を取得する */
-  getHistory: () => ipcRenderer.invoke("data:getHistory"),
+  getHistory: (examId: number) => ipcRenderer.invoke("data:getHistory", examId),
 
   /** 学習履歴を保存する */
-  saveHistory: (entries: unknown) => ipcRenderer.invoke("data:saveHistory", entries),
+  saveHistory: (examId: number, entries: unknown) => ipcRenderer.invoke("data:saveHistory", examId, entries),
 
   /** タスク一覧を取得する */
-  getTasks: () => ipcRenderer.invoke("data:getTasks"),
+  getTasks: (examId: number) => ipcRenderer.invoke("data:getTasks", examId),
 
   /** タスク一覧を保存する */
-  saveTasks: (tasks: unknown) => ipcRenderer.invoke("data:saveTasks", tasks),
+  saveTasks: (examId: number, tasks: unknown) => ipcRenderer.invoke("data:saveTasks", examId, tasks),
 
   /** 問題・カテゴリ一覧を保存する */
-  saveQuestions: (data: unknown) => ipcRenderer.invoke("data:saveQuestions", data),
+  saveQuestions: (examId: number, data: unknown) => ipcRenderer.invoke("data:saveQuestions", examId, data),
 });

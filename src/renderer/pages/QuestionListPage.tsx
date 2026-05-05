@@ -1,10 +1,15 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useOutletContext } from "react-router-dom";
 import { useQuestions } from "../hooks/useQuestions";
 
+type OutletContext = {
+  selectedExam: number;
+}
+
 export function QuestionListPage() {
+    const {selectedExam} = useOutletContext<OutletContext>();
   const navigate = useNavigate();
-  const { categories, questions, loading, deleteQuestion } = useQuestions();
+  const { categories, questions, loading, deleteQuestion } = useQuestions(selectedExam);
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [selectedParentCategory, setParentSelectedCategory] = useState<number | null>(null);

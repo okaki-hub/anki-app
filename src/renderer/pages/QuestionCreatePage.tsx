@@ -1,7 +1,11 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useOutletContext } from "react-router-dom";
 import type { Difficulty, QuestionType } from "../data/questions";
 import { useQuestions } from "../hooks/useQuestions";
+
+type OutletContext = {
+  selectedExam: number;
+}
 
 type FormState = {
   parentCategory: number;
@@ -32,7 +36,8 @@ const INITIAL_FORM: FormState = {
 
 export function QuestionCreatePage() {
   const navigate = useNavigate();
-  const { categories, loading, addQuestion } = useQuestions();
+  const {selectedExam} = useOutletContext<OutletContext>();
+  const { categories, loading, addQuestion } = useQuestions(selectedExam);
 
   const [form, setForm] = useState<FormState>(INITIAL_FORM);
   const [saving, setSaving] = useState(false);

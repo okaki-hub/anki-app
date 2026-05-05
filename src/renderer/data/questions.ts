@@ -1,6 +1,13 @@
 export type Difficulty = "初級" | "中級" | "上級";
 export type QuestionType = "記述式" | "選択式" | "複数選択式";
 
+export type Exam = {
+  id: number;
+  name: string;
+  path: string;
+  icon: string;
+}
+
 export type Category = {
   id: number;
   parentId: number | null;

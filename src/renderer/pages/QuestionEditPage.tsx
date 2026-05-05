@@ -1,10 +1,14 @@
 import { useState, useEffect } from "react";
-import { useNavigate, useParams, useLocation } from "react-router-dom";
+import { useNavigate, useParams, useLocation, useOutletContext} from "react-router-dom";
 import type { Difficulty, Question, QuestionType } from "../data/questions";
 import { useQuestions } from "../hooks/useQuestions";
 
 const DIFFICULTIES: Difficulty[] = ["初級", "中級", "上級"];
 const QUESTIONTYPE: QuestionType[] = ["記述式", "選択式", "複数選択式"];
+
+type OutletContext = {
+  selectedExam: number;
+}
 
 type FormState = {
   parentCategory: number | null;
@@ -19,11 +23,12 @@ type FormState = {
 };
 
 export function QuestionEditPage() {
+    const {selectedExam} = useOutletContext<OutletContext>();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
   const locationState = location.state as { returnTo?: string; returnState?: unknown } | null;
-  const { categories, questions, loading, updateQuestion } = useQuestions();
+  const { categories, questions, loading, updateQuestion } = useQuestions(selectedExam);
 
   const [form, setForm] = useState<FormState | null>(null);
   const [saving, setSaving] = useState(false);
