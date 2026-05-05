@@ -21,7 +21,7 @@ export type Question = {
   id: number;
   category: number;
   question: string;
-  type?: QuestionType;
+  type: QuestionType;
   choice: string[];
   answer: string;
   hint: string;

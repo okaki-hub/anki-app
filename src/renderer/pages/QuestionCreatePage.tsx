@@ -299,7 +299,7 @@ export function QuestionCreatePage() {
             type="text"
             value={form.answer}
             onChange={(e) => set("answer", e.target.value)}
-            placeholder="例: ls -la"
+            placeholder="回答ルール）文字列は半角クウォートで囲う"
             className={`${inputClass} font-mono`}
           />
         </div>
