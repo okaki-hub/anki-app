@@ -167,7 +167,7 @@ export function PracticePage() {
 
       {/* 問題文 */}
       <div className="bg-app-card border-l-4 border-accent border-y border-r border-app-border rounded-xl p-6 mb-6">
-        <div className="text-xs text-text-dim mb-3">問題</div>
+        <div className="text-text-dim mb-3">問題</div>
         <p className="text-base font-semibold leading-relaxed whitespace-pre-wrap">{q.question}</p>
       </div>
 
@@ -283,16 +283,23 @@ export function PracticePage() {
 
           {/* 入力行 */}
           {!judged ? (
-            <div className="flex items-center gap-2">
-              <span className="text-success">user@linuc-lab:~$</span>
-              <input
-                ref={inputRef}
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
-                placeholder="コマンドを入力..."
-                className="flex-1 bg-transparent border-none outline-none text-text placeholder:text-text-dim/50 font-mono"
-              />
+            <div>
+              <div className="flex items-center pt-3 pb-5 border-b gap-2 mb-5">
+                <span className="text-success">user@linuc-lab:~$</span>
+                <input
+                  ref={inputRef}
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
+                  placeholder="コマンドを入力..."
+                  className="flex-1 bg-transparent border-none outline-none text-text placeholder:text-text-dim/50 font-mono"
+                />
+              </div>
+              {/* 回答ルール */}
+              <div className = "">
+              <div className="text-xs text-text-dim mb-3">回答ルール</div>
+                <li className="text-xs font-semibold leading-relaxed whitespace-pre-wrap">文字列は半角クウォートで囲う</li>
+              </div>
             </div>
           ) : (
             /* 判定結果 */

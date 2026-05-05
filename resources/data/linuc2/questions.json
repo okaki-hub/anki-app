@@ -1,13 +1,13 @@
 {
   "categories": [
-    { "id": 1, "parentId": null, "name": "201試験", "icon": "🐧", "count": 0, "color": "#22d3ee" },
-    { "id": 2, "parentId": null, "name": "202試験", "icon": "🖥️", "count": 0, "color": "#a78bfa" },
+    { "id": 1, "parentId": null, "name": "201試験", "icon": "🐧", "count": 9, "color": "#22d3ee" },
+    { "id": 2, "parentId": null, "name": "202試験", "icon": "🖥️", "count": 7, "color": "#a78bfa" },
     {
       "id": 3,
       "parentId": 1,
       "name": "システム起動とLinuxカーネル",
       "icon": "🚀",
-      "count": 0,
+      "count": 2,
       "color": "#22d3ee"
     },
     {
@@ -15,7 +15,7 @@
       "parentId": 1,
       "name": "ファイルシステムとストレージ管理",
       "icon": "💾",
-      "count": 0,
+      "count": 2,
       "color": "#34d399"
     },
     {
@@ -23,7 +23,7 @@
       "parentId": 1,
       "name": "ネットワーク構成",
       "icon": "🌐",
-      "count": 0,
+      "count": 2,
       "color": "#fbbf24"
     },
     {
@@ -31,7 +31,7 @@
       "parentId": 1,
       "name": "システム保守と運用管理",
       "icon": "⚙️",
-      "count": 0,
+      "count": 1,
       "color": "#a78bfa"
     },
     {
@@ -39,7 +39,7 @@
       "parentId": 1,
       "name": "仮想化サーバー",
       "icon": "☁️",
-      "count": 0,
+      "count": 1,
       "color": "#f472b6"
     },
     {
@@ -47,7 +47,7 @@
       "parentId": 1,
       "name": "コンテナ",
       "icon": "🐳",
-      "count": 0,
+      "count": 1,
       "color": "#fb923c"
     },
     {
@@ -55,7 +55,7 @@
       "parentId": 2,
       "name": "ネットワーククライアントの管理",
       "icon": "🔌",
-      "count": 0,
+      "count": 1,
       "color": "#38bdf8"
     },
     {
@@ -63,7 +63,7 @@
       "parentId": 2,
       "name": "ドメインネームサーバー",
       "icon": "📡",
-      "count": 0,
+      "count": 1,
       "color": "#34d399"
     },
     {
@@ -71,7 +71,7 @@
       "parentId": 2,
       "name": "HTTPサーバーとプロキシサーバー",
       "icon": "🌍",
-      "count": 0,
+      "count": 1,
       "color": "#fbbf24"
     },
     {
@@ -79,7 +79,7 @@
       "parentId": 2,
       "name": "電子メールサービス",
       "icon": "📧",
-      "count": 0,
+      "count": 1,
       "color": "#f87171"
     },
     {
@@ -87,7 +87,7 @@
       "parentId": 2,
       "name": "ファイル共有サービス",
       "icon": "🗂️",
-      "count": 0,
+      "count": 1,
       "color": "#4ade80"
     },
     {
@@ -95,7 +95,7 @@
       "parentId": 2,
       "name": "セキュリティ",
       "icon": "🔒",
-      "count": 0,
+      "count": 1,
       "color": "#c084fc"
     },
     {
@@ -103,9 +103,218 @@
       "parentId": 2,
       "name": "システムアーキテクチャ",
       "icon": "🏗️",
-      "count": 0,
+      "count": 1,
       "color": "#fb923c"
     }
   ],
-  "questions": []
+  "questions": [
+    {
+      "id": 1,
+      "category": 3,
+      "type": "記述式",
+      "question": "GRUB2の設定ファイルを生成するコマンドは？",
+      "choice": [],
+      "answer": "grub2-mkconfig -o /boot/grub2/grub.cfg",
+      "hint": "grub2- で始まるコマンドです",
+      "difficulty": "中級",
+      "fail_count": 0,
+      "answer_count": 0,
+      "explanation": "grub2-mkconfig は /etc/grub.d/ と /etc/default/grub の設定をもとにgrub.cfgを生成します。"
+    },
+    {
+      "id": 2,
+      "category": 3,
+      "type": "選択式",
+      "question": "現在ロードされているカーネルモジュールを一覧表示するコマンドはどれか？",
+      "choice": ["modinfo", "lsmod", "modprobe", "insmod"],
+      "answer": "2",
+      "hint": "list modules の略です",
+      "difficulty": "初級",
+      "fail_count": 0,
+      "answer_count": 0,
+      "explanation": "lsmod は /proc/modules の内容を読み取り、現在カーネルにロードされているモジュールを表示します。"
+    },
+    {
+      "id": 3,
+      "category": 4,
+      "type": "記述式",
+      "question": "ボリュームグループ vg0 に 10GB の論理ボリューム lv_data を作成するコマンドは？",
+      "choice": [],
+      "answer": "lvcreate -L 10G -n lv_data vg0",
+      "hint": "lvcreate コマンドを使います",
+      "difficulty": "中級",
+      "fail_count": 0,
+      "answer_count": 0,
+      "explanation": "-L でサイズ、-n で論理ボリューム名を指定します。最後にボリュームグループ名を指定します。"
+    },
+    {
+      "id": 4,
+      "category": 4,
+      "type": "選択式",
+      "question": "/dev/sdb1 に ext4 ファイルシステムを作成するコマンドはどれか？",
+      "choice": ["format.ext4 /dev/sdb1", "fdisk -t ext4 /dev/sdb1", "mkfs.ext4 /dev/sdb1", "mkfs /dev/sdb1"],
+      "answer": "3",
+      "hint": "mkfs コマンドのサブコマンドです",
+      "difficulty": "初級",
+      "fail_count": 0,
+      "answer_count": 0,
+      "explanation": "mkfs.ext4 は指定したパーティションを ext4 形式でフォーマットします。mkfs -t ext4 でも同じ結果になります。"
+    },
+    {
+      "id": 5,
+      "category": 5,
+      "type": "選択式",
+      "question": "インターフェース eth0 のIPアドレスを確認するコマンドはどれか？",
+      "choice": ["ip link show eth0", "ip addr show eth0", "ip neigh show eth0", "ip route show eth0"],
+      "answer": "2",
+      "hint": "ip コマンドを使います",
+      "difficulty": "初級",
+      "fail_count": 0,
+      "answer_count": 0,
+      "explanation": "ip addr show はネットワークインターフェースのアドレス情報を表示します。ifconfig は非推奨となりip コマンドが推奨されます。"
+    },
+    {
+      "id": 6,
+      "category": 5,
+      "type": "選択式",
+      "question": "現在のルーティングテーブルを表示するコマンドはどれか？",
+      "choice": ["ip addr show", "ip neigh show", "ip link show", "ip route show"],
+      "answer": "4",
+      "hint": "ip コマンドの route サブコマンドです",
+      "difficulty": "初級",
+      "fail_count": 0,
+      "answer_count": 0,
+      "explanation": "ip route show（または ip route）でルーティングテーブルを確認できます。route コマンドも使えますが非推奨です。"
+    },
+    {
+      "id": 7,
+      "category": 6,
+      "type": "記述式",
+      "question": "systemd でサービス httpd を起動時に自動起動するよう設定するコマンドは？",
+      "choice": [],
+      "answer": "systemctl enable httpd",
+      "hint": "systemctl の enable サブコマンドです",
+      "difficulty": "初級",
+      "fail_count": 0,
+      "answer_count": 0,
+      "explanation": "systemctl enable はサービスのシンボリックリンクを作成し、次回起動時から自動起動するよう設定します。即時起動も行う場合は --now オプションを付けます。"
+    },
+    {
+      "id": 8,
+      "category": 7,
+      "type": "選択式",
+      "question": "libvirt で定義済みの全仮想マシン（停止中含む）を一覧表示するコマンドはどれか？",
+      "choice": ["virsh list", "virsh info --all", "virsh list --all", "virsh show --all"],
+      "answer": "3",
+      "hint": "virsh コマンドに --all オプションを付けます",
+      "difficulty": "中級",
+      "fail_count": 0,
+      "answer_count": 0,
+      "explanation": "virsh list だけでは実行中の仮想マシンのみ表示されます。--all を付けると停止中・一時停止中の仮想マシンも含めて表示されます。"
+    },
+    {
+      "id": 9,
+      "category": 8,
+      "type": "選択式",
+      "question": "実行中のDockerコンテナを一覧表示するコマンドはどれか？",
+      "choice": ["docker list", "docker show", "docker ps", "docker ls"],
+      "answer": "3",
+      "hint": "docker の ps サブコマンドです",
+      "difficulty": "初級",
+      "fail_count": 0,
+      "answer_count": 0,
+      "explanation": "docker ps は実行中のコンテナを表示します。停止中も含める場合は docker ps -a を使います。"
+    },
+    {
+      "id": 10,
+      "category": 9,
+      "type": "記述式",
+      "question": "NetworkManager でネットワーク接続の一覧を表示するコマンドは？",
+      "choice": [],
+      "answer": "nmcli connection show",
+      "hint": "nmcli コマンドを使います",
+      "difficulty": "中級",
+      "fail_count": 0,
+      "answer_count": 0,
+      "explanation": "nmcli は NetworkManager のコマンドラインツールです。connection show で定義済みの接続プロファイルを一覧表示します。"
+    },
+    {
+      "id": 11,
+      "category": 10,
+      "type": "記述式",
+      "question": "example.com の A レコードを DNS サーバーに問い合わせるコマンドは？",
+      "choice": [],
+      "answer": "dig example.com A",
+      "hint": "dig コマンドを使います",
+      "difficulty": "初級",
+      "fail_count": 0,
+      "answer_count": 0,
+      "explanation": "dig はDNSの問い合わせツールです。レコードタイプを省略すると A レコードが検索されます。nslookup でも同様の確認ができます。"
+    },
+    {
+      "id": 12,
+      "category": 11,
+      "type": "選択式",
+      "question": "Apache の設定ファイルの文法チェックを行うコマンドはどれか？",
+      "choice": ["apachectl check", "apachectl configtest", "httpd --test", "apache2 --verify"],
+      "answer": "2",
+      "hint": "apachectl コマンドを使います",
+      "difficulty": "初級",
+      "fail_count": 0,
+      "answer_count": 0,
+      "explanation": "apachectl configtest は Apache の設定ファイルを解析し、文法エラーがないか確認します。問題なければ Syntax OK と表示されます。"
+    },
+    {
+      "id": 13,
+      "category": 12,
+      "type": "選択式",
+      "question": "Postfix のメールキューに滞留しているメールを一覧表示するコマンドはどれか？",
+      "choice": ["postqueue -l", "sendmail -q", "postfix --queue", "mailq"],
+      "answer": "4",
+      "hint": "mail queue の略です",
+      "difficulty": "中級",
+      "fail_count": 0,
+      "answer_count": 0,
+      "explanation": "mailq は Postfix のメールキューを表示します。postqueue -p でも同じ結果が得られます。"
+    },
+    {
+      "id": 14,
+      "category": 13,
+      "type": "選択式",
+      "question": "Samba の設定ファイル smb.conf の文法チェックを行うコマンドはどれか？",
+      "choice": ["smbcheck", "smb-verify", "samba --test", "testparm"],
+      "answer": "4",
+      "hint": "test parameters の略です",
+      "difficulty": "初級",
+      "fail_count": 0,
+      "answer_count": 0,
+      "explanation": "testparm は smb.conf を解析し、設定の妥当性を確認します。問題がなければ設定の概要が表示されます。"
+    },
+    {
+      "id": 15,
+      "category": 14,
+      "type": "記述式",
+      "question": "firewalld で http サービスを永続的に許可するコマンドは？",
+      "choice": [],
+      "answer": "firewall-cmd --add-service=http --permanent",
+      "hint": "firewall-cmd コマンドを使います。永続化オプションに注意してください",
+      "difficulty": "中級",
+      "fail_count": 0,
+      "answer_count": 0,
+      "explanation": "--permanent を付けないと再起動後に設定が消えます。--permanent で設定後、firewall-cmd --reload で反映します。"
+    },
+    {
+      "id": 16,
+      "category": 15,
+      "type": "選択式",
+      "question": "HAProxy や Keepalived で使われる、障害時に自動的に引き継がれる仮想的なIPアドレスの仕組みを何という？",
+      "choice": ["NAT（ネットワークアドレス変換）", "VLAN（仮想LAN）", "VIP（仮想IPアドレス）", "VPN（仮想プライベートネットワーク）"],
+      "answer": "3",
+      "hint": "Virtual IP の略です",
+      "difficulty": "中級",
+      "fail_count": 0,
+      "answer_count": 0,
+      "explanation": "VIP（Virtual IP）はHAクラスタで使われる概念で、アクティブノードが障害を起こした際にスタンバイノードが同じIPアドレスを引き継ぐことで可用性を確保します。"
+    }
+  ]
 }
