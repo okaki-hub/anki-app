@@ -18,6 +18,7 @@ type FormState = {
   choice: string[];
   question: string;
   answer: string;
+  regAnswer?: string;
   hint: string;
   explanation: string;
 };
@@ -50,6 +51,7 @@ export function QuestionEditPage() {
       type: q.type ? q.type : "記述式",
       choice: q.choice,
       answer: q.answer,
+      regAnswer: q.regAnswer,
       hint: q.hint ?? "",
       explanation: q.explanation ?? "",
     });
@@ -295,7 +297,7 @@ export function QuestionEditPage() {
         {/* 解答 */}
         <div>
           <label className={labelClass}>
-            解答（コマンド） <span className="text-danger">*</span>
+            解答（全文一致） <span className="text-danger">*</span>
           </label>
           <input
             type="text"
@@ -304,7 +306,18 @@ export function QuestionEditPage() {
             className={`${inputClass} font-mono`}
           />
         </div>
-
+        <div>
+          <label className={labelClass}>
+            解答（正規表現）
+          </label>
+          <input
+            type="text"
+            value={form.regAnswer}
+            onChange={(e) => set("regAnswer", e.target.value)}
+            placeholder="回答ルール）文字列は半角クウォートで囲う"
+            className={`${inputClass} font-mono`}
+          />
+        </div>
         {/* ヒント */}
         <div>
           <label className={labelClass}>ヒント</label>

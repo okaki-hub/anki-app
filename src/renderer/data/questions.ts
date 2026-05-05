@@ -24,6 +24,7 @@ export type Question = {
   type: QuestionType;
   choice: string[];
   answer: string;
+  regAnswer?: string;
   hint: string;
   difficulty: Difficulty;
   fail_count: number;

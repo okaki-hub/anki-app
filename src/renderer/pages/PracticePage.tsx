@@ -99,7 +99,9 @@ export function PracticePage() {
     }
     const correct = q.type === "複数選択式" 
       ? selectedChoices.sort().join(",") === q.answer
-      : input.trim() === q.answer;
+      : input.trim() === q.answer || (!!q.regAnswer 
+        &&(() => { try { return new RegExp(q.regAnswer!).test(input.trim()) } catch { return false }
+           })());
     setIsCorrect(correct);
     setJudged(true);
     setResults((prev) => [...prev, { questionId: q.id, correct, userInput: q.type === "複数選択式" ? selectedChoices : input.trim() }]);
