@@ -46,6 +46,7 @@ export function PracticePage() {
   const [showHint, setShowHint] = useState(locationState?.returnShowHint ?? false);
   const [results, setResults] = useState<AnswerResult[]>(locationState?.returnResults ?? []);
   const inputRef = useRef<HTMLInputElement>(null);
+  const nextButtonRef = useRef<HTMLButtonElement>(null);
 
   // ロード完了時に一度だけ問題リストを確定し、編集復帰時はIDから index を復元
   useEffect(() => {
@@ -70,6 +71,10 @@ export function PracticePage() {
   useEffect(() => {
     inputRef.current?.focus();
   }, [qIndex]);
+  // 問題回答後に次の問題ににフォーカス
+  useEffect(() => {
+    if(judged) nextButtonRef.current?.focus();
+  }, [judged]);
 
   if (loading)
     return (
@@ -100,8 +105,7 @@ export function PracticePage() {
     const correct = q.type === "複数選択式" 
       ? selectedChoices.sort().join(",") === q.answer
       : input.trim() === q.answer || (!!q.regAnswer 
-        &&(() => { try { return new RegExp(q.regAnswer!).test(input.trim()) } catch { return false }
-           })());
+        &&(() => { try { return new RegExp(q.regAnswer!).test(input.trim()) } catch { return false }})());
     setIsCorrect(correct);
     setJudged(true);
     setResults((prev) => [...prev, { questionId: q.id, correct, userInput: q.type === "複数選択式" ? selectedChoices : input.trim() }]);
@@ -356,6 +360,7 @@ export function PracticePage() {
           <>
             <button
               onClick={handleNext}
+              ref={nextButtonRef}
               className="px-6 py-2.5 rounded-lg bg-accent text-app-bg font-bold text-sm hover:bg-accent/90 transition-colors font-mono"
             >
               {isLast ? "結果を見る →" : "次の問題 →"}

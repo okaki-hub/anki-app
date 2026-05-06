@@ -103,6 +103,7 @@ export function QuestionEditPage() {
         choice: form!.choice,
         question: form!.question.trim(),
         answer: form!.answer.trim(),
+        regAnswer: form!.regAnswer?.trim(),
         hint: form!.hint.trim(),
         explanation: form!.explanation.trim(),
       };
@@ -143,7 +144,10 @@ export function QuestionEditPage() {
             <div className="relative">
               <select
                 value={form.parentCategory ? form.parentCategory : NaN}
-                onChange={(e) => set("parentCategory", Number(e.target.value))}
+                onChange={(e) => {
+                  set("parentCategory", Number(e.target.value));
+                  set("category", Number(categories.find((c) => c.parentId === Number(e.target.value))?.id));
+                }}
                 className={selectClass}
               >
                 <option value="" disabled>

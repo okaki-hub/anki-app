@@ -1,6 +1,6 @@
 # Makefile for LinuC Learning App (Electron + React + TypeScript)
 
-.PHONY: help install dev build test lint format clean setup start dist package
+.PHONY: help install dev build test lint format clean setup start dist package reset-counts-linuc1 reset-counts-linuc2 reset-counts
 
 # Default target
 .DEFAULT_GOAL := help
@@ -9,6 +9,9 @@
 NPM := npm
 NODE := node
 ELECTRON := npx electron
+USERDATA_DIR := $(APPDATA)/linuc-learning-app/data
+LINUC1_QUESTIONS := $(USERDATA_DIR)/linuc1/questions.json
+LINUC2_QUESTIONS := $(USERDATA_DIR)/linuc2/questions.json
 
 # Help
 help: ## Show available commands
@@ -165,3 +168,18 @@ check-all: lint typecheck test ## Run lint, typecheck, and tests
 # Pre-release check
 pre-release: clean-all install check-all build ## Full check and build for release
 	@echo "[pre-release] Ready for release!"
+
+# Reset question counts
+reset-counts-linuc1: ## Reset fail_count and answer_count to 0 (LinuC1)
+	@echo "[reset] Resetting counts for LinuC1..."
+	@sed -i -E 's/"fail_count": [0-9]+/"fail_count": 0/g' "$(LINUC1_QUESTIONS)"
+	@sed -i -E 's/"answer_count": [0-9]+/"answer_count": 0/g' "$(LINUC1_QUESTIONS)"
+	@echo "[reset] Done!"
+
+reset-counts-linuc2: ## Reset fail_count and answer_count to 0 (LinuC2)
+	@echo "[reset] Resetting counts for LinuC2..."
+	@sed -i -E 's/"fail_count": [0-9]+/"fail_count": 0/g' "$(LINUC2_QUESTIONS)"
+	@sed -i -E 's/"answer_count": [0-9]+/"answer_count": 0/g' "$(LINUC2_QUESTIONS)"
+	@echo "[reset] Done!"
+
+reset-counts: reset-counts-linuc1 reset-counts-linuc2 ## Reset all counts to 0 (LinuC1 + LinuC2)

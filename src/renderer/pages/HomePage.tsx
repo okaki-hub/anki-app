@@ -89,33 +89,9 @@ export function HomePage() {
         ))}
       </div>
 
-      {/* 学習進捗 + クイックスタート */}
+      {/* クイックスタート + 学習進捗*/}
       <div className="grid grid-cols-2 gap-4 mb-6">
-
-        {/* 学習進捗 */}
-        <div className="bg-app-card border border-app-border rounded-xl p-6">
-          <div className="text-sm font-semibold mb-4">学習進捗</div>
-
-          <div className="mb-4">
-            <div className="flex justify-between text-xs mb-1.5">
-              <span className="text-text-dim">全体進捗</span>
-              <span className="text-accent">{overallPct}%</span>
-            </div>
-            <ProgressBar pct={overallPct} color="#22d3ee" />
-          </div>
-
-          {categoryProgress.map((c) => (
-            <div key={c.name} className="mb-3">
-              <div className="flex justify-between text-xs mb-1.5 text-text-dim">
-                <span>{c.name}</span>
-                <span>{c.pct}%</span>
-              </div>
-              <ProgressBar pct={c.pct} color={c.color} />
-            </div>
-          ))}
-        </div>
-
-        {/* クイックスタート */}
+      {/* クイックスタート */}
         <div className="bg-app-card border border-app-border rounded-xl p-6">
           <div className="text-sm font-semibold mb-4">クイックスタート</div>
           <p className="text-text-dim text-sm mb-5 leading-relaxed">
@@ -142,6 +118,28 @@ export function HomePage() {
               <code className="text-accent font-mono">man</code> コマンドでいつでもマニュアルを確認できます。
             </p>
           </div>
+        </div>
+        {/* 学習進捗 */}
+        <div className="bg-app-card border border-app-border rounded-xl p-6">
+          <div className="text-sm font-semibold mb-4">学習進捗</div>
+
+          <div className="mb-4">
+            <div className="flex justify-between text-xs mb-1.5">
+              <span className="text-text-dim">全体進捗</span>
+              <span className="text-accent">{overallPct}%</span>
+            </div>
+            <ProgressBar pct={overallPct} color="#22d3ee" />
+          </div>
+
+          {categoryProgress.map((c) => (
+            <div key={c.name} className="mb-3">
+              <div className="flex justify-between text-xs mb-1.5 text-text-dim">
+                <span>{c.name}</span>
+                <span>{c.pct}%</span>
+              </div>
+              <ProgressBar pct={c.pct} color={c.color} />
+            </div>
+          ))}
         </div>
       </div>
 
