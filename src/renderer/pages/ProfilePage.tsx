@@ -7,8 +7,8 @@ type Profile = {
 };
 
 const INITIAL_PROFILE: Profile = {
-  username: "linuc_user",
-  bio: "Linuxコマンドを学習中です。",
+  username: "user",
+  bio: "学習中です。",
   level: "初級",
 };
 
@@ -52,7 +52,7 @@ export function ProfilePage() {
           </div>
           <div>
             <div className="text-lg font-bold">{profile.username}</div>
-            <div className="text-xs text-text-dim mt-0.5">LinuCLab ユーザー</div>
+            <div className="text-xs text-text-dim mt-0.5">Anki App ユーザー</div>
           </div>
         </div>
 

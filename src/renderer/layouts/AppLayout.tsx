@@ -5,7 +5,7 @@ import { Exam } from "../data/questions"
 
 const PAGE_TITLES: Record<string, string> = {
   "/":          "ホーム",
-  "/practice":  "コマンド学習",
+  "/practice":  "問題を解く",
   "/history":   "学習履歴",
   "/tasks":     "タスク管理",
   "/profile":          "プロフィール",
@@ -32,7 +32,7 @@ export function AppLayout() {
 
   const title = 
     PAGE_TITLES[pathname] ??
-    (/^\/questions\/\d+\/edit$/.test(pathname) ? "問題編集" : "LinuC Lab");
+    (/^\/questions\/\d+\/edit$/.test(pathname) ? "問題編集" : "Anki App");
 
   return (
     <div className="flex min-h-screen bg-app-bg text-text font-sans">

@@ -3,7 +3,7 @@ import { Exam } from "../data/questions"
 
 const NAV_ITEMS = [
   { id: "home", path: "/", icon: "⌂", label: "ホーム" },
-  { id: "practice", path: "/practice", icon: ">_", label: "コマンド学習" },
+  { id: "practice", path: "/practice", icon: ">_", label: "問題を解く" },
   { id: "history", path: "/history", icon: "≡", label: "学習履歴" },
   { id: "questions", path: "/questions", icon: "✎", label: "問題管理" },
   { id: "tasks", path: "/tasks", icon: "☑", label: "タスク管理" },
@@ -26,9 +26,9 @@ export function Sidebar({exams, selectedExam, setSelectedExam}: Props) {
       {/* ロゴ */}
       <div className="px-5 pt-6 pb-5 border-b border-app-border">
         <div className="font-mono text-xl font-bold tracking-widest text-accent">
-          LinuC<span className="text-success">Lab</span>
+          Anki<span className="text-success">App</span>
         </div>
-        <div className="text-xs text-text-dim mt-0.5">Terminal Learning Platform</div>
+        <div className="text-xs text-text-dim mt-0.5">学習プラットフォーム</div>
       </div>
 
       {/* 試験選択 */}

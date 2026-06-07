@@ -1,0 +1,47 @@
+{
+  "categories": [
+    { "id": 1, "parentId": null, "name": "サンプル", "icon": "📚", "count": 1, "color": "#22d3ee" },
+    { "id": 2, "parentId": 1, "name": "基本問題", "icon": "📝", "count": 3, "color": "#34d399" }
+  ],
+  "questions": [
+    {
+      "id": 1,
+      "category": 2,
+      "type": "選択式",
+      "question": "これはサンプルの選択式問題です。正しいものを選んでください。",
+      "choice": ["選択肢A", "選択肢B（正解）", "選択肢C", "選択肢D"],
+      "answer": "2",
+      "hint": "「正解」という文字が含まれています",
+      "difficulty": "初級",
+      "fail_count": 0,
+      "answer_count": 0,
+      "explanation": "選択肢Bが正解です。問題と選択肢はここを編集して差し替えてください。"
+    },
+    {
+      "id": 2,
+      "category": 2,
+      "type": "記述式",
+      "question": "これはサンプルの記述式問題です。「hello」と入力してください。",
+      "choice": [],
+      "answer": "hello",
+      "hint": "英語で「こんにちは」",
+      "difficulty": "初級",
+      "fail_count": 0,
+      "answer_count": 0,
+      "explanation": "hello が正解です。記述式は入力した文字列と完全一致で採点されます。"
+    },
+    {
+      "id": 3,
+      "category": 2,
+      "type": "複数選択式",
+      "question": "これはサンプルの複数選択式問題です。偶数をすべて選んでください。",
+      "choice": ["1", "2", "3", "4"],
+      "answer": "2,4",
+      "hint": "2つ選びます",
+      "difficulty": "初級",
+      "fail_count": 0,
+      "answer_count": 0,
+      "explanation": "2と4が偶数です。複数選択式はすべての正解を選ぶ必要があります。"
+    }
+  ]
+}

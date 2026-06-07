@@ -1,6 +1,5 @@
 {
   "exams": [
-    {"id": 1, "name": "LinuC1", "icon": "1️⃣", "path": "./linuc1"},
-    {"id": 2, "name": "LinuC2", "icon": "2️⃣", "path": "./linuc2"}
+    { "id": 1, "name": "サンプル", "icon": "📚", "path": "./sample" }
   ]
 }

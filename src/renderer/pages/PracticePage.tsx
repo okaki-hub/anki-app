@@ -277,12 +277,10 @@ export function PracticePage() {
       )}
 
       {q.type === "記述式" && (
-        <div className="bg-black rounded-xl p-5 border border-app-border font-mono text-sm mb-5">
-          {/* ターミナル入力エリア */}
-          {/* 回答済みの行 */}
+        <div className="bg-app-card rounded-xl p-5 border border-app-border text-sm mb-5">
+          {/* 回答済みの表示 */}
           {judged && (
             <div className="mb-3">
-              <span className="text-success">user@linuc-lab:~$</span>{" "}
               <span className={isCorrect ? "text-success" : "text-danger"}>{input}</span>
             </div>
           )}
@@ -290,22 +288,14 @@ export function PracticePage() {
           {/* 入力行 */}
           {!judged ? (
             <div>
-              <div className="flex items-center pt-3 pb-5 border-b gap-2 mb-5">
-                <span className="text-success">user@linuc-lab:~$</span>
-                <input
-                  ref={inputRef}
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
-                  placeholder="コマンドを入力..."
-                  className="flex-1 bg-transparent border-none outline-none text-text placeholder:text-text-dim/50 font-mono"
-                />
-              </div>
-              {/* 回答ルール */}
-              <div className = "">
-              <div className="text-xs text-text-dim mb-3">回答ルール</div>
-                <li className="text-xs font-semibold leading-relaxed whitespace-pre-wrap">文字列は半角クウォートで囲う</li>
-              </div>
+              <input
+                ref={inputRef}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
+                placeholder="回答を入力..."
+                className="w-full bg-app-input border border-app-border rounded-lg px-4 py-2.5 text-sm outline-none focus:border-accent transition-colors"
+              />
             </div>
           ) : (
             /* 判定結果 */

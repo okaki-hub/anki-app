@@ -1,16 +1,15 @@
 {
-  "name": "linuc-learning-app",
+  "name": "anki-app",
   "version": "0.1.0",
-  "description": "LinuC学習アプリ - ターミナルコマンド学習ツール",
+  "description": "汎用学習アプリ - 問題作成・練習・履歴管理ツール",
   "main": "dist/main/index.js",
   "author": "",
   "license": "MIT",
   "keywords": [
-    "linux",
-    "linuc",
-    "terminal",
     "learning",
     "education",
+    "quiz",
+    "flashcard",
     "electron"
   ],
   "scripts": {
@@ -67,8 +66,8 @@
     "wait-on": "^7.2.0"
   },
   "build": {
-    "appId": "com.linuc.learning.app",
-    "productName": "LinuC学習アプリ",
+    "appId": "com.anki.learning.app",
+    "productName": "Anki App",
     "directories": {
       "output": "release",
       "buildResources": "resources"
